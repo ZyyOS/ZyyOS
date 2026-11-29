@@ -1107,13 +1107,13 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
             </div>
             <div class="download-card">
                 <div class="card-title"><span class="dot"></span>百度网盘</div>
-                <p>国内备用通道，适合官网访问较慢时使用；无提取码。</p>
-                <a class="btn ghost" href="/not/" target="_blank" rel="noopener">备用下载</a>
+                <p>国内备用通道，适合官网访问较慢时使用，会员用户速度极快！无提取码。</p>
+                <a class="btn ghost" href="https://pan.baidu.com/s/1CK87ijNWbAardGDkKdwApA?pwd=0000" target="_blank" rel="noopener">备用下载</a>
             </div>
             <div class="download-card">
                 <div class="card-title"><span class="dot"></span>夸克网盘</div>
-                <p>无需会员，普通用户也能获得较流畅的下载速度，适合大体积体验包。</p>
-                <a class="btn ghost" href="/not/" target="_blank" rel="noopener">备用下载</a>
+                <p>较流畅的下载速度，适合大体积体验包，无提取码。</p>
+                <a class="btn ghost" href="https://pan.quark.cn/s/2dab71800d24" target="_blank" rel="noopener">备用下载</a>
             </div>
         </div>
 
@@ -1186,6 +1186,42 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
   var STORAGE_KEY = 'zyy-appearance-v1';
   var THEME_META = { amber: '#D97706', blue: '#2563EB', dark: '#0A1122' };
   var THEME_LABEL = { amber: '琥珀暖阳', blue: '蔚蓝渐变', dark: '暗夜模式' };
+  /* 按 <html lang> 自动切换皮肤界面语言：英文页用英文文案 */
+  var EN = /^en/i.test(root.getAttribute('lang') || '');
+  var T = EN ? {
+    toggleAria: 'Open appearance settings',
+    panelAria: 'Appearance settings',
+    title: 'Appearance',
+    sub: 'Theme colors & visual effects',
+    themeLabel: 'Theme color',
+    themeGroup: 'Theme color',
+    fxLabel: 'Visual effects',
+    bgName: 'Flowing background', bgDesc: 'Slowly drifting gradient',
+    fxName: 'Enhanced effects', fxDesc: 'Light sweep · Ripple · Hover',
+    foot: 'Settings are saved in this browser',
+    topAria: 'Back to top',
+    switched: 'Switched to ',
+    bgOn: 'Flowing background on', bgOff: 'Flowing background paused',
+    fxToggleOn: 'Enhanced effects on', fxToggleOff: 'Enhanced effects off',
+    fixedSub: 'Fixed palette on this page · Effects only'
+  } : {
+    toggleAria: '打开外观设置',
+    panelAria: '外观设置',
+    title: '外观设置',
+    sub: '主题配色与视觉特效',
+    themeLabel: '主题配色',
+    themeGroup: '主题配色',
+    fxLabel: '视觉特效',
+    bgName: '流动背景', bgDesc: '渐变缓慢偏移',
+    fxName: '光效增强', fxDesc: '光带扫过 · 水波纹 · 悬停动效',
+    foot: '设置会自动保存在本机浏览器',
+    topAria: '回到顶部',
+    switched: '已切换至',
+    bgOn: '已开启流动背景', bgOff: '已暂停流动背景',
+    fxToggleOn: '已开启光效增强', fxToggleOff: '已关闭光效增强',
+    fixedSub: '本页配色固定 · 仅调节视觉特效'
+  };
+  var THEME_LABEL_EN = { amber: 'Amber Glow', blue: 'Ocean Gradient', dark: 'Midnight' };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var state = { theme: 'amber', bg: true, fx: true };
@@ -1318,6 +1354,50 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
   function openPanel() { panel.classList.add('open'); toggle.setAttribute('aria-expanded', 'true'); }
   function closePanel() { panel.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
 
+  /* ----- 界面文案本地化（英文页显示英文） ----- */
+  function localizeSkin() {
+    if (!EN) return;
+    if (toggle) toggle.setAttribute('aria-label', T.toggleAria);
+    if (panel) panel.setAttribute('aria-label', T.panelAria);
+    var h4 = document.querySelector('#zyPanel h4');
+    if (h4) h4.textContent = T.title;
+    var sub = document.querySelector('#zyPanel .zy-sub');
+    if (sub) sub.textContent = T.sub;
+    var group = document.querySelector('#zyPanel .zy-swatches');
+    if (group) group.setAttribute('aria-label', T.themeGroup);
+    var labels = document.querySelectorAll('#zyPanel .zy-label');
+    if (labels[0]) labels[0].textContent = T.themeLabel;
+    if (labels[1]) labels[1].textContent = T.fxLabel;
+    var sw = document.querySelectorAll('.zy-swatch');
+    // 蓝色 / 暗色主题按钮
+    if (sw[1]) {
+      sw[1].setAttribute('data-label', THEME_LABEL_EN.blue);
+      var n1 = sw[1].querySelector('.zy-swatch-name'), d1 = sw[1].querySelector('.zy-swatch-desc');
+      if (n1) n1.textContent = THEME_LABEL_EN.blue;
+      if (d1) d1.textContent = 'Light blue \u2192 deep blue';
+    }
+    if (sw[2]) {
+      sw[2].setAttribute('data-label', THEME_LABEL_EN.dark);
+      var n2 = sw[2].querySelector('.zy-swatch-name'), d2 = sw[2].querySelector('.zy-swatch-desc');
+      if (n2) n2.textContent = THEME_LABEL_EN.dark;
+      if (d2) d2.textContent = 'Deep blue-black \u00b7 Easy on the eyes';
+    }
+    var rows = document.querySelectorAll('#zyPanel .zy-switch-row');
+    if (rows[0]) {
+      var s0 = rows[0].querySelector('span');
+      if (s0) s0.innerHTML = T.bgName + '<small>' + T.bgDesc + '</small>';
+    }
+    if (rows[1]) {
+      var s1 = rows[1].querySelector('span');
+      if (s1) s1.innerHTML = T.fxName + '<small>' + T.fxDesc + '</small>';
+    }
+    var foot = document.querySelector('#zyPanel .zy-foot');
+    if (foot) foot.textContent = T.foot;
+    var toTop = document.getElementById('zyTop');
+    if (toTop) toTop.setAttribute('aria-label', T.topAria);
+  }
+  localizeSkin();
+
   if (dock && toggle && panel) {
     toggle.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -1339,7 +1419,7 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
         } else {
           applyTheme(name);
         }
-        toast('已切换至' + (btn.getAttribute('data-label') || THEME_LABEL[name]));
+        toast(T.switched + ' ' + (btn.getAttribute('data-label') || (EN ? THEME_LABEL_EN[name] : THEME_LABEL[name])));
       });
     });
   }
@@ -1351,12 +1431,12 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
     if (optFx) optFx.checked = state.fx;
     if (saveIt) persist();
   }
-  if (optBg) optBg.addEventListener('change', function () { state.bg = optBg.checked; applyToggles(true); toast(state.bg ? '已开启流动背景' : '已暂停流动背景'); });
-  if (optFx) optFx.addEventListener('change', function () { state.fx = optFx.checked; applyToggles(true); toast(state.fx ? '已开启光效增强' : '已关闭光效增强'); });
+  if (optBg) optBg.addEventListener('change', function () { state.bg = optBg.checked; applyToggles(true); toast(state.bg ? T.bgOn : T.bgOff); });
+  if (optFx) optFx.addEventListener('change', function () { state.fx = optFx.checked; applyToggles(true); toast(state.fx ? T.fxToggleOn : T.fxToggleOff); });
 
   if (NO_THEME) {
     var subEl = document.querySelector('#zyPanel .zy-sub');
-    if (subEl) subEl.textContent = '本页配色固定 · 仅调节视觉特效';
+    if (subEl) subEl.textContent = T.fixedSub;
   }
 
   applyTheme(state.theme);
