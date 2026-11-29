@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - 页面未找到</title>->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <title>暂未公开 · Zyy Maple Leaf OS</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary-color: #D97706;
@@ -12,18 +15,13 @@
             --secondary-color: #F59E0B;
             --text-primary: #F3F4F6;
             --text-secondary: #78350F;
-            --bg-card: rgba(255, 255, 255, 0.55);
-            --border-color: rgba(255, 255, 255, 0.6);
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            --undz-accent: #6a11cb;
+            --bg-card: rgba(255, 255, 255, 0.58);
+            --border-color: rgba(255, 255, 255, 0.68);
             --text-light: #92400E;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             background: linear-gradient(-45deg, #FEF3C7, #FDE68A, #FDBA74, #F59E0B, #D97706);
@@ -48,230 +46,82 @@
             position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
+            right: 0;
             z-index: 1000;
             display: flex;
             justify-content: center;
-            padding: 15px 0;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            padding: 12px 16px;
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.18);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.35);
         }
 
-        .nav-links {
-            display: flex;
-            gap: 40px;
-        }
+        .nav-links { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
         .nav-btn {
-            color: #FEF3C7;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 999px;
             text-decoration: none;
-            font-size: 1.1em;
+            color: var(--text-secondary);
+            font-size: 14px;
             font-weight: 500;
-            padding: 10px 20px;
-            border-radius: 8px;
             transition: var(--transition);
-            position: relative;
+            border-bottom: 1px dashed rgba(120, 53, 15, 0.35);
         }
 
         .nav-btn:hover {
-            transform: translateY(-3px) scale(1.05);
-            background: rgba(0, 0, 0, 0.2);
-            color: #fff;
+            background: rgba(255, 255, 255, 0.55);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(120, 53, 15, 0.16);
         }
 
-        .overlay {
-            backdrop-filter: blur(20px);
-            padding: 20px;
+        .hold {
             flex: 1;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: calc(100vh - 180px);
-            padding: 20px;
-        }
-
-        .error-card {
-            background: var(--bg-card);
-            backdrop-filter: blur(10px);
-            border-radius: 16px;
-            padding: 40px;
-            text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            box-shadow: 0 10px 30px rgba(217, 119, 6, 0.15);
-            max-width: 500px;
-            width: 100%;
-            transition: var(--transition);
-        }
-
-        .error-card:hover {
-            transform: translateY(-5px) scale(1.01);
-            border-color: var(--undz-accent);
-        }
-
-        .error-code {
-            font-size: 8rem;
-            font-weight: 800;
-            background: linear-gradient(to right, #B45309, #78350F);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            line-height: 1;
-            margin: 0;
-            text-shadow: 0 4px 10px rgba(255, 255, 255, 0.4);
-        }
-
-        .error-message {
-            font-size: 1.5em;
-            color: #78350F;
-            margin: 20px 0;
-            font-weight: 700;
-        }
-
-        .error-desc {
-            color: #92400E;
-            font-size: 1em;
-            margin-bottom: 30px;
-            line-height: 1.6;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 16px 45px;
-            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-            color: white;
-            text-decoration: none;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 1.2em;
-            letter-spacing: 0.5px;
-            box-shadow: 0 6px 0 #B45309, 0 15px 30px rgba(217, 119, 6, 0.3);
-            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 9px 0 #B45309, 0 20px 40px rgba(217, 119, 6, 0.4);
-            background: linear-gradient(135deg, #FDBA74 0%, #F59E0B 100%);
-        }
-
-        .btn:active {
-            transform: translateY(6px);
-            box-shadow: 0 0 0 #B45309, 0 0 0 rgba(0,0,0,0);
-        }
-
-        footer {
-            background: rgba(69, 26, 3, 0.9);
-            color: #FDE68A;
-            padding: 40px 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.3);
-            margin-top: 20px;
+            padding: 120px 24px 80px;
             text-align: center;
         }
 
-        .footer-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 40px;
-        }
-
-        .footer-column h3 {
-            color: #FEF3C7;
-            font-size: 1.2em;
-            margin-bottom: 20px;
-            border-bottom: 2px solid #F59E0B;
-            padding-bottom: 5px;
+        .hold-text {
             display: inline-block;
+            max-width: 860px;
+            padding: 46px 54px;
+            border-radius: 26px;
+            background: rgba(255, 255, 255, 0.34);
+            border: 1px solid rgba(255, 255, 255, 0.62);
+            box-shadow: 0 22px 60px rgba(120, 53, 15, 0.16);
+            backdrop-filter: blur(10px);
+            font-size: clamp(22px, 2.8vw, 34px);
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #451a03;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
         }
 
-        .footer-column a {
-            color: #FCD34D;
-            text-decoration: none;
-            transition: color 0.3s;
-            display: block;
-            margin: 10px 0;
+        @media (max-width: 640px) {
+            .hold-text { padding: 32px 26px; border-radius: 20px; }
         }
 
-        .footer-column a:hover {
-            color: #fff;
-            transform: translateX(5px);
+        /* 主题适配：浅色/暗色下文字与卡片跟随主题 */
+        :root[data-theme="blue"] .hold-text {
+            color: #0B2545;
+            background: rgba(255, 255, 255, 0.5);
+            border-color: rgba(23, 65, 143, 0.18);
+            text-shadow: none;
         }
-
-        @media (max-width: 768px) {
-            .error-code {
-                font-size: 6rem;
-            }
-            .error-message {
-                font-size: 1.2em;
-            }
-            .container {
-                padding: 10px;
-            }
+        :root[data-theme="dark"] .hold-text {
+            color: #E8F1FF;
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(140, 180, 255, 0.26);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.42);
+            text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
         }
-        #domain-modal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(128, 128, 128, 0.8);
-    justify-content: center;
-    align-items: center;
-  }
-  .modal-content {
-    background-color: #d32f2f;
-    color: #ffffff;
-    padding: 40px;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-    text-align: center;
-    width: 90%;
-    max-width: 500px;
-    font-family: 'Microsoft YaHei', sans-serif;
-  }
-   .modal-btn {
-    background-color: #ffffff;
-    color: #d32f2f;
-    border: none;
-    padding: 12px 35px;
-    font-size: 16px;
-    font-weight: bold;
-    border-radius: 25px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-  }
-
-  .modal-btn:hover {
-    background-color: #f5f5f5;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(0,0,0,0.3);
-  }
-
-  .modal-btn:active {
-    transform: scale(0.95);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  }
     /* ===== ZYY SKIN START ===== */
-/* ===== ZYY SKIN START ===== */
 /* 主题令牌（仅用于本站新增组件与换色层，不影响页面原有变量） */
 :root {
   --zy-accent: #D97706;
@@ -940,12 +790,10 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
 }
 /* ===== ZYY SKIN END ===== */
 
-/* ===== ZYY SKIN END ===== */
-
 </style>
   <meta name="theme-color" content="#D97706">
 </head>
-<body data-bg="flow" data-fx="on" data-zy-page="404.html">
+<body data-bg="flow" data-fx="on" data-zy-page="placeholder.html">
 <!-- ZYY SKIN START -->
 <div class="zy-progress" aria-hidden="true"><span id="zyProgressBar"></span></div>
 <div class="zy-dock" id="zyDock">
@@ -1019,6 +867,7 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
 <!-- ZYY SKIN END -->
 
 
+
     <nav class="navbar">
         <div class="nav-links">
             <a href="/" class="nav-btn">
@@ -1032,83 +881,10 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
         </div>
     </nav>
 
-    <div class="overlay">
-        <div class="container">
-            <div class="error-card">
-                <h1 class="error-code">404</h1>
-                <div class="error-message">页面未找到</div>
-                <p class="error-desc">
-                    抱歉，你访问的页面不存在。<br>
-                    您当前访问的路径部分是：<span class="show-hostname"></span><br>
-                    可能是因为链接地址输入有误，或者该页面已被移除。
-                </p>
-                <a href="/" class="btn"><svg xmlns="http://www.w3.org/2000/svg" width="1.13em" height="1em" viewBox="0 0 576 512"><path fill="currentColor" d="M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c0 2.7-.2 5.4-.5 8.1v16.2c0 22.1-17.9 40-40 40h-16c-1.1 0-2.2 0-3.3-.1c-1.4.1-2.8.1-4.2.1L416 512h-24c-22.1 0-40-17.9-40-40v-88c0-17.7-14.3-32-32-32h-64c-17.7 0-32 14.3-32 32v88c0 22.1-17.9 40-40 40h-55.9c-1.5 0-3-.1-4.5-.2c-1.2.1-2.4.2-3.6.2h-16c-22.1 0-40-17.9-40-40V360c0-.9 0-1.9.1-2.8v-69.7h-32c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7l255.4 224.5c8 7 12 15 11 24"></path></svg>
-                    带我回家</a><p>_</p>
-                <a href="javascript:history.back(-1)" class="btn">← 返回上一页</a>
-            </div>
-        </div>
-    </div>
+    <main class="hold">
+        <p class="hold-text">作者正在准备，链接未公开！</p>
+    </main>
 
-    <footer>
-        <div class="footer-container">
-            <div class="footer-column">
-                <h3>Zyy Maple Leaf OS</h3>
-                <p>一个动画和UI精美，功能强大的 Scratch 伪操作系统</p>
-                <a href="/"><img src="https://api.undz.cn/qrcode?text=https://zyyos.undz.cn/&size=3" alt="二维码"></a>
-            </div>
-            <div class="footer-column">
-                <h3>快速链接</h3>
-                <ul>
-                    <li><a href="/">首页</a></li>
-                    <li><a href="./">返回上一级</a></li>
-                </ul>
-            </div>
-            <div class="footer-column">
-                <h3>社区</h3>
-                <ul>
-                    <li><a href="https://github.com/ZyyOS" target="_blank">GitHub</a></li>
-                    <li><a href="https://space.bilibili.com/1056203124" target="_blank">哔哩哔哩</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="copyright">
-            <br />
-            <a href="https://space.bilibili.com/1056203124" target="_blank" style="text-decoration: none;color: #666;">&copy; 2026 ZYY-Office团队</a>
-        </div>
-    </footer>
-<script>
-  var hostname = window.location.pathname;
-  var elements = document.querySelectorAll('.show-hostname');
-  elements.forEach(function(element) {
-      element.textContent = hostname;
-  });
-</script>
-<div id="domain-modal">
-  <div class="modal-content">
-    <h2>该域名不受支持！</h2>
-    <p>虽然允许访问，但是该域名将不会续费！</p>
-    <button class="modal-btn" onclick="closeModal()">确定</button>
-  </div>
-</div>
-<script>
-(function checkDomain() {
-  const blockedDomains = [
-    "localhost",
-    "zyyos.exm2.eu.cc",
-    "z.ayd2.eu.cc",
-    "z.net2.eu.cc",
-    "zyy2.eu.cc"
-  ];
-  const currentHost = window.location.hostname;
-  const isBlocked = blockedDomains.some(domain => currentHost.includes(domain));
-  if (isBlocked) {
-    document.getElementById("domain-modal").style.display = "flex";
-  }
-})();
-function closeModal() {
-  document.getElementById("domain-modal").style.display = "none";
-}
-</script>
 <script>
 /* ===== ZYY SKIN JS START ===== */
 (function () {
@@ -1118,6 +894,42 @@ function closeModal() {
   var STORAGE_KEY = 'zyy-appearance-v1';
   var THEME_META = { amber: '#D97706', blue: '#2563EB', dark: '#0A1122' };
   var THEME_LABEL = { amber: '琥珀暖阳', blue: '蔚蓝渐变', dark: '暗夜模式' };
+  /* 按 <html lang> 自动切换皮肤界面语言：英文页用英文文案 */
+  var EN = /^en/i.test(root.getAttribute('lang') || '');
+  var T = EN ? {
+    toggleAria: 'Open appearance settings',
+    panelAria: 'Appearance settings',
+    title: 'Appearance',
+    sub: 'Theme colors & visual effects',
+    themeLabel: 'Theme color',
+    themeGroup: 'Theme color',
+    fxLabel: 'Visual effects',
+    bgName: 'Flowing background', bgDesc: 'Slowly drifting gradient',
+    fxName: 'Enhanced effects', fxDesc: 'Light sweep · Ripple · Hover',
+    foot: 'Settings are saved in this browser',
+    topAria: 'Back to top',
+    switched: 'Switched to ',
+    bgOn: 'Flowing background on', bgOff: 'Flowing background paused',
+    fxToggleOn: 'Enhanced effects on', fxToggleOff: 'Enhanced effects off',
+    fixedSub: 'Fixed palette on this page · Effects only'
+  } : {
+    toggleAria: '打开外观设置',
+    panelAria: '外观设置',
+    title: '外观设置',
+    sub: '主题配色与视觉特效',
+    themeLabel: '主题配色',
+    themeGroup: '主题配色',
+    fxLabel: '视觉特效',
+    bgName: '流动背景', bgDesc: '渐变缓慢偏移',
+    fxName: '光效增强', fxDesc: '光带扫过 · 水波纹 · 悬停动效',
+    foot: '设置会自动保存在本机浏览器',
+    topAria: '回到顶部',
+    switched: '已切换至',
+    bgOn: '已开启流动背景', bgOff: '已暂停流动背景',
+    fxToggleOn: '已开启光效增强', fxToggleOff: '已关闭光效增强',
+    fixedSub: '本页配色固定 · 仅调节视觉特效'
+  };
+  var THEME_LABEL_EN = { amber: 'Amber Glow', blue: 'Ocean Gradient', dark: 'Midnight' };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var state = { theme: 'amber', bg: true, fx: true };
@@ -1250,6 +1062,50 @@ function closeModal() {
   function openPanel() { panel.classList.add('open'); toggle.setAttribute('aria-expanded', 'true'); }
   function closePanel() { panel.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
 
+  /* ----- 界面文案本地化（英文页显示英文） ----- */
+  function localizeSkin() {
+    if (!EN) return;
+    if (toggle) toggle.setAttribute('aria-label', T.toggleAria);
+    if (panel) panel.setAttribute('aria-label', T.panelAria);
+    var h4 = document.querySelector('#zyPanel h4');
+    if (h4) h4.textContent = T.title;
+    var sub = document.querySelector('#zyPanel .zy-sub');
+    if (sub) sub.textContent = T.sub;
+    var group = document.querySelector('#zyPanel .zy-swatches');
+    if (group) group.setAttribute('aria-label', T.themeGroup);
+    var labels = document.querySelectorAll('#zyPanel .zy-label');
+    if (labels[0]) labels[0].textContent = T.themeLabel;
+    if (labels[1]) labels[1].textContent = T.fxLabel;
+    var sw = document.querySelectorAll('.zy-swatch');
+    // 蓝色 / 暗色主题按钮
+    if (sw[1]) {
+      sw[1].setAttribute('data-label', THEME_LABEL_EN.blue);
+      var n1 = sw[1].querySelector('.zy-swatch-name'), d1 = sw[1].querySelector('.zy-swatch-desc');
+      if (n1) n1.textContent = THEME_LABEL_EN.blue;
+      if (d1) d1.textContent = 'Light blue \u2192 deep blue';
+    }
+    if (sw[2]) {
+      sw[2].setAttribute('data-label', THEME_LABEL_EN.dark);
+      var n2 = sw[2].querySelector('.zy-swatch-name'), d2 = sw[2].querySelector('.zy-swatch-desc');
+      if (n2) n2.textContent = THEME_LABEL_EN.dark;
+      if (d2) d2.textContent = 'Deep blue-black \u00b7 Easy on the eyes';
+    }
+    var rows = document.querySelectorAll('#zyPanel .zy-switch-row');
+    if (rows[0]) {
+      var s0 = rows[0].querySelector('span');
+      if (s0) s0.innerHTML = T.bgName + '<small>' + T.bgDesc + '</small>';
+    }
+    if (rows[1]) {
+      var s1 = rows[1].querySelector('span');
+      if (s1) s1.innerHTML = T.fxName + '<small>' + T.fxDesc + '</small>';
+    }
+    var foot = document.querySelector('#zyPanel .zy-foot');
+    if (foot) foot.textContent = T.foot;
+    var toTop = document.getElementById('zyTop');
+    if (toTop) toTop.setAttribute('aria-label', T.topAria);
+  }
+  localizeSkin();
+
   if (dock && toggle && panel) {
     toggle.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -1271,7 +1127,7 @@ function closeModal() {
         } else {
           applyTheme(name);
         }
-        toast('已切换至' + (btn.getAttribute('data-label') || THEME_LABEL[name]));
+        toast(T.switched + ' ' + (btn.getAttribute('data-label') || (EN ? THEME_LABEL_EN[name] : THEME_LABEL[name])));
       });
     });
   }
@@ -1283,12 +1139,12 @@ function closeModal() {
     if (optFx) optFx.checked = state.fx;
     if (saveIt) persist();
   }
-  if (optBg) optBg.addEventListener('change', function () { state.bg = optBg.checked; applyToggles(true); toast(state.bg ? '已开启流动背景' : '已暂停流动背景'); });
-  if (optFx) optFx.addEventListener('change', function () { state.fx = optFx.checked; applyToggles(true); toast(state.fx ? '已开启光效增强' : '已关闭光效增强'); });
+  if (optBg) optBg.addEventListener('change', function () { state.bg = optBg.checked; applyToggles(true); toast(state.bg ? T.bgOn : T.bgOff); });
+  if (optFx) optFx.addEventListener('change', function () { state.fx = optFx.checked; applyToggles(true); toast(state.fx ? T.fxToggleOn : T.fxToggleOff); });
 
   if (NO_THEME) {
     var subEl = document.querySelector('#zyPanel .zy-sub');
-    if (subEl) subEl.textContent = '本页配色固定 · 仅调节视觉特效';
+    if (subEl) subEl.textContent = T.fixedSub;
   }
 
   applyTheme(state.theme);
