@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <link rel="icon" href="/favicon.png" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zyy Maple Leaf OS 26N16 下载页面">
+    <meta name="keywords" content="Scratch OS, ZyyOS, 下载, 26N16预发布版, 百度网盘, 夸克网盘">
+    <title>下载Zyy Maple Leaf OS的26N16-pre-1预发布版</title>
+    <link href="//fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #D97706;
+            --primary-hover: #B45309;
+            --secondary-color: #F59E0B;
+            --text-primary: #F3F4F6;
+            --text-secondary: #78350F;
+            --bg-card: rgba(255, 255, 255, 0.55);
+            --border-color: rgba(255, 255, 255, 0.6);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --undz-accent: #6a11cb;
+            --text-light: #92400E;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #FEF3C7, #FDE68A, #FDBA74, #F59E0B, #D97706);
+            background-size: 400% 400%;
+            animation: gradientFlow 15s ease infinite;
+            min-height: 100vh;
+            font-family: 'Noto Sans SC', sans-serif;
+            color: #451a03;
+            line-height: 1.8;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientFlow {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            padding: 15px 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-btn {
+            color: #FEF3C7;
+            text-decoration: none;
+            font-size: 1.1em;
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            background: rgba(0, 0, 0, 0.2);
+            color: #fff;
+        }
+
+        .nav-btn:active {
+            transform: translateY(1px);
+        }
+
+        .overlay {
+            backdrop-filter: blur(20px);
+            padding: 20px;
+            flex: 1;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            padding: 100px 20px 60px;
+        }
+
+        .download-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            background: linear-gradient(to right, #B45309, #78350F);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 10px 0;
+            font-weight: 800;
+            letter-spacing: 10px;
+            text-shadow: 0 4px 10px rgba(255, 255, 255, 0.4);
+        }
+
+        .tagline {
+            font-size: 1.2em;
+            color: #92400E;
+            margin-bottom: 30px;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.6);
+            text-align: center;
+        }
+
+        .download-list {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .download-card {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 30px rgba(217, 119, 6, 0.15);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .download-card:hover {
+            transform: translateY(-5px) scale(1.01);
+            border-color: var(--undz-accent);
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            color: #78350F;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 45px;
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.2em;
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 0 #B45309, 0 15px 30px rgba(217, 119, 6, 0.3);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 #B45309, 0 20px 40px rgba(217, 119, 6, 0.4);
+            background: linear-gradient(135deg, #FDBA74 0%, #F59E0B 100%);
+        }
+
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #B45309, 0 0 0 rgba(0,0,0,0);
+        }
+
+        footer {
+            background: rgba(69, 26, 3, 0.9);
+            color: #FDE68A;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-column h3 {
+            color: #FEF3C7;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #F59E0B;
+            padding-bottom: 5px;
+            display: inline-block;
+        }
+
+        .footer-column a {
+            color: #FCD34D;
+            text-decoration: none;
+            transition: color 0.3s;
+            display: block;
+            margin: 10px 0;
+        }
+
+        .footer-column a:hover {
+            color: #fff;
+            transform: translateX(5px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 80px 15px 40px;
+            }
+            h1 {
+                font-size: 2.5em;
+            }
+        }
+
+        #domain-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(128, 128, 128, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #d32f2f;
+            color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        .modal-btn {
+            background-color: #ffffff;
+            color: #d32f2f;
+            border: none;
+            padding: 12px 35px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .modal-btn:hover {
+            background-color: #f5f5f5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .modal-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+    /* ===== ZYY SKIN START ===== */
+/* ===== ZYY SKIN START ===== */
+/* 主题令牌（仅用于本站新增组件与换色层，不影响页面原有变量） */
+:root {
+  --zy-accent: #D97706;
+  --zy-accent-2: #F59E0B;
+  --zy-accent-deep: #B45309;
+  --zy-ink: #451A03;
+  --zy-ink-soft: #92400E;
+  --zy-ink-head: #78350F;
+  --zy-bg-1: #FEF3C7;
+  --zy-bg-2: #FDE68A;
+  --zy-bg-3: #FDBA74;
+  --zy-bg-4: #F59E0B;
+  --zy-bg-5: #D97706;
+  --zy-card-bg: rgba(255, 255, 255, 0.6);
+  --zy-card-bg-strong: rgba(255, 255, 255, 0.82);
+  --zy-card-border: rgba(255, 255, 255, 0.72);
+  --zy-nav-text: #FEF3C7;
+  --zy-nav-bg: rgba(255, 255, 255, 0.1);
+  --zy-nav-bg-more: rgba(255, 255, 255, 0.22);
+  --zy-footer-bg: rgba(69, 26, 3, 0.92);
+  --zy-footer-text: #FDE68A;
+  --zy-footer-head: #FEF3C7;
+  --zy-footer-border: rgba(255, 255, 255, 0.3);
+  --zy-btn-a: #F59E0B;
+  --zy-btn-b: #D97706;
+  --zy-btn-edge: #B45309;
+  --zy-glow: rgba(217, 119, 6, 0.35);
+  --zy-panel-bg: rgba(255, 252, 246, 0.86);
+  --zy-panel-text: #3F1D0A;
+  --zy-panel-sub: #92400E;
+  --zy-panel-border: rgba(255, 255, 255, 0.85);
+  --zy-panel-shadow: 0 28px 70px rgba(120, 53, 15, 0.28);
+  --zy-panel-line: rgba(120, 53, 15, 0.12);
+  --zy-panel-hover: rgba(180, 83, 9, 0.07);
+  --zy-panel-active: rgba(217, 119, 6, 0.13);
+  --zy-panel-active-border: rgba(217, 119, 6, 0.38);
+  --zy-glow-cursor: rgba(255, 255, 255, 0.42);
+  --zy-fx-rgb: 217, 119, 6;
+  --zy-sheen: rgba(255, 255, 255, 0.55);
+  --zy-progress-track: rgba(255, 255, 255, 0.16);
+  --zy-blob-1: rgba(255, 214, 102, 0.5);
+  --zy-blob-2: rgba(253, 186, 116, 0.45);
+  --zy-blob-3: rgba(255, 255, 255, 0.5);
+}
+
+:root[data-theme="blue"] {
+  --zy-accent: #2563EB;
+  --zy-accent-2: #38BDF8;
+  --zy-accent-deep: #1E40AF;
+  --zy-ink: #0A2540;
+  --zy-ink-soft: #1C4E80;
+  --zy-ink-head: #153E75;
+  --zy-bg-1: #F3FAFF;
+  --zy-bg-2: #CFE8FF;
+  --zy-bg-3: #8FC4F2;
+  --zy-bg-4: #3F7FD4;
+  --zy-bg-5: #123C86;
+  --zy-card-bg: rgba(255, 255, 255, 0.74);
+  --zy-card-bg-strong: rgba(255, 255, 255, 0.84);
+  --zy-card-border: rgba(255, 255, 255, 0.8);
+  --zy-nav-text: #12386B;
+  --zy-nav-bg: rgba(255, 255, 255, 0.34);
+  --zy-nav-bg-more: rgba(255, 255, 255, 0.62);
+  --zy-footer-bg: rgba(10, 30, 58, 0.94);
+  --zy-footer-text: #BFDBFE;
+  --zy-footer-head: #DBEAFE;
+  --zy-footer-border: rgba(255, 255, 255, 0.24);
+  --zy-btn-a: #38BDF8;
+  --zy-btn-b: #1D4ED8;
+  --zy-btn-edge: #16337A;
+  --zy-glow: rgba(37, 99, 235, 0.4);
+  --zy-panel-bg: rgba(245, 251, 255, 0.88);
+  --zy-panel-text: #0B2545;
+  --zy-panel-sub: #1D4ED8;
+  --zy-panel-border: rgba(255, 255, 255, 0.9);
+  --zy-panel-shadow: 0 28px 70px rgba(13, 40, 80, 0.28);
+  --zy-panel-line: rgba(13, 40, 80, 0.12);
+  --zy-panel-hover: rgba(37, 99, 235, 0.08);
+  --zy-panel-active: rgba(37, 99, 235, 0.13);
+  --zy-panel-active-border: rgba(37, 99, 235, 0.35);
+  --zy-glow-cursor: rgba(255, 255, 255, 0.44);
+  --zy-fx-rgb: 37, 99, 235;
+  --zy-sheen: rgba(255, 255, 255, 0.58);
+  --zy-progress-track: rgba(255, 255, 255, 0.2);
+  --zy-blob-1: rgba(255, 255, 255, 0.55);
+  --zy-blob-2: rgba(147, 197, 253, 0.5);
+  --zy-blob-3: rgba(56, 189, 248, 0.36);
+}
+
+:root[data-theme="dark"] {
+  --zy-accent: #60A5FA;
+  --zy-accent-2: #38BDF8;
+  --zy-accent-deep: #3B82F6;
+  --zy-ink: #E8EEF9;
+  --zy-ink-soft: #A9BBD4;
+  --zy-ink-head: #D6E4FA;
+  --zy-bg-1: #050912;
+  --zy-bg-2: #0A1122;
+  --zy-bg-3: #0E1A33;
+  --zy-bg-4: #132544;
+  --zy-bg-5: #1B3157;
+  --zy-card-bg: rgba(255, 255, 255, 0.088);
+  --zy-card-bg-strong: rgba(255, 255, 255, 0.12);
+  --zy-card-border: rgba(255, 255, 255, 0.17);
+  --zy-nav-text: #DAE6F7;
+  --zy-nav-bg: rgba(255, 255, 255, 0.05);
+  --zy-nav-bg-more: rgba(8, 14, 28, 0.72);
+  --zy-footer-bg: rgba(3, 6, 14, 0.94);
+  --zy-footer-text: #9DB6DA;
+  --zy-footer-head: #E2ECFF;
+  --zy-footer-border: rgba(255, 255, 255, 0.12);
+  --zy-btn-a: #3B82F6;
+  --zy-btn-b: #1E40AF;
+  --zy-btn-edge: #0A1B36;
+  --zy-glow: rgba(59, 130, 246, 0.42);
+  --zy-panel-bg: rgba(16, 24, 42, 0.9);
+  --zy-panel-text: #E7EFFC;
+  --zy-panel-sub: #9DB6DA;
+  --zy-panel-border: rgba(255, 255, 255, 0.14);
+  --zy-panel-shadow: 0 30px 70px rgba(0, 0, 0, 0.62);
+  --zy-panel-line: rgba(255, 255, 255, 0.12);
+  --zy-panel-hover: rgba(255, 255, 255, 0.06);
+  --zy-panel-active: rgba(96, 165, 250, 0.16);
+  --zy-panel-active-border: rgba(96, 165, 250, 0.4);
+  --zy-glow-cursor: rgba(96, 165, 250, 0.3);
+  --zy-fx-rgb: 96, 165, 250;
+  --zy-sheen: rgba(140, 190, 255, 0.22);
+  --zy-progress-track: rgba(255, 255, 255, 0.1);
+  --zy-blob-1: rgba(56, 189, 248, 0.22);
+  --zy-blob-2: rgba(99, 102, 241, 0.22);
+  --zy-blob-3: rgba(255, 255, 255, 0.07);
+  color-scheme: dark;
+}
+/* 站点通用变量同步（这些名字在各页面 :root 中沿用，仅 blue/dark 覆盖） */
+:root[data-theme="blue"] {
+  --text-main: #0B2545;
+  --text-light: #1C4E80;
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --primary-color: #2563EB;
+  --primary-hover: #1E40AF;
+  --accent-color: #1D4ED8;
+  --secondary-color: #38BDF8;
+  --bg-card: rgba(255, 255, 255, 0.72);
+  --border-color: rgba(23, 65, 143, 0.16);
+  --text-secondary: #0B2545;
+  --card-shadow: 0 12px 30px rgba(13, 40, 80, 0.18);
+}
+:root[data-theme="dark"] {
+  --text-main: #E8EEF9;
+  --text-light: #A9BBD4;
+  --glass-bg: rgba(255, 255, 255, 0.085);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --primary-color: #60A5FA;
+  --primary-hover: #3B82F6;
+  --accent-color: #93C5FD;
+  --secondary-color: #7DD3FC;
+  --bg-card: rgba(255, 255, 255, 0.075);
+  --border-color: rgba(255, 255, 255, 0.14);
+  --text-secondary: #E8EEF9;
+  --card-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+/* 徽章 / 角色标签：把沿用 var(--primary-color)→var(--primary-hover) 的渐变统一成蓝系 */:root[data-theme="blue"] .role-tag,
+:root[data-theme="dark"] .role-tag {
+  background: linear-gradient(135deg, var(--zy-accent) 0%, var(--zy-accent-2) 100%) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
+}
+/* 徽章与强调色小装饰（新版块 / 下载页 / 通知页共用） */
+:root[data-theme="blue"] .badge,
+:root[data-theme="dark"] .badge {
+  background: linear-gradient(135deg, var(--zy-accent-2), var(--zy-accent)) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 16px var(--zy-glow) !important;
+}
+:root[data-theme="blue"] .badge.ghost {
+  background: rgba(255, 255, 255, 0.86) !important;
+  color: var(--zy-ink-head) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] .badge.ghost {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: var(--zy-ink-head) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="blue"] .card-title .dot,
+:root[data-theme="dark"] .card-title .dot {
+  background: linear-gradient(135deg, var(--zy-accent-2), var(--zy-accent)) !important;
+  box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.18) !important;
+}
+:root[data-theme="blue"] .section-title::before,
+:root[data-theme="dark"] .section-title::before {
+  background: linear-gradient(180deg, var(--zy-accent-2), var(--zy-accent-deep)) !important;
+}
+:root[data-theme="blue"] .section-title,
+:root[data-theme="dark"] .section-title {
+  border-bottom-color: var(--zy-card-border) !important;
+}
+:root[data-theme="blue"] .notice,
+:root[data-theme="dark"] .notice {
+  border-left-color: var(--zy-accent) !important;
+}
+/* 社交链接芯片：暗夜下原 40% 白底会显灰块 */
+:root[data-theme="dark"] .social-links a {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--zy-ink-soft) !important;
+}
+:root[data-theme="dark"] .social-links a:hover {
+  background: var(--zy-accent) !important;
+  color: #fff !important;
+}
+:root[data-theme="blue"] .social-links a {
+  background: rgba(255, 255, 255, 0.55) !important;
+}
+/* Changelog 顶栏原为半透明黑，浅色主题下会显灰条 */
+:root[data-theme="blue"] body[data-zy-page="Changelog.html"] header {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-bottom-color: rgba(23, 65, 143, 0.16) !important;
+}
+:root[data-theme="dark"] body[data-zy-page="Changelog.html"] header {
+  background: rgba(6, 12, 26, 0.55) !important;
+}
+
+
+/* 换色层：蔚蓝 / 暗夜（暖金为页面原色，不做改写） */
+@keyframes zyFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+:root[data-theme="blue"] body {
+  background: linear-gradient(165deg, #F2FAFF 0%, #CFE8FF 22%, #9CCBF4 46%, #4F8FE0 72%, #17418F 100%) !important;
+  background-size: 100% 100% !important;
+  color: var(--zy-ink) !important;
+}
+:root[data-theme="dark"] body {
+  background: linear-gradient(-45deg, var(--zy-bg-1), var(--zy-bg-2), var(--zy-bg-3), var(--zy-bg-4), var(--zy-bg-5)) !important;
+  background-size: 240% 240% !important;
+  animation: zyFlow 18s ease infinite !important;
+  color: var(--zy-ink) !important;
+}
+:root[data-theme="blue"] h1, :root[data-theme="blue"] h2, :root[data-theme="blue"] h3,
+:root[data-theme="blue"] h4, :root[data-theme="blue"] h5, :root[data-theme="blue"] h6,
+:root[data-theme="dark"] h1, :root[data-theme="dark"] h2, :root[data-theme="dark"] h3,
+:root[data-theme="dark"] h4, :root[data-theme="dark"] h5, :root[data-theme="dark"] h6 {
+  color: var(--zy-ink-head) !important;
+  border-bottom-color: var(--zy-panel-line) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+/* 原页标题多用白色 text-shadow 做浮雕，暗夜下会变成发光白边 */
+:root[data-theme="dark"] h1, :root[data-theme="dark"] h2, :root[data-theme="dark"] h3,
+:root[data-theme="dark"] h4, :root[data-theme="dark"] h5, :root[data-theme="dark"] h6,
+:root[data-theme="dark"] .page-title,
+:root[data-theme="dark"] .hero-title {
+  text-shadow: 0 6px 22px rgba(0, 0, 0, 0.55) !important;
+}
+/* 左上返回按钮原为白底，暗夜/蔚蓝下需要换底换字 */
+:root[data-theme="blue"] body .back-button {
+  background: rgba(255, 255, 255, 0.82) !important;
+  color: #12386B !important;
+  border-color: rgba(23, 65, 143, 0.4) !important;
+}
+:root[data-theme="dark"] body .back-button {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #BFD4F2 !important;
+  border-color: rgba(158, 197, 255, 0.45) !important;
+}
+:root[data-theme="dark"] body .btn-password,
+:root[data-theme="dark"] body .btn-base.btn-password {
+  background: rgba(96, 165, 250, 0.16) !important;
+  color: #D8E7FF !important;
+  border: 1px solid rgba(158, 197, 255, 0.38) !important;
+}
+:root[data-theme="blue"] body .btn-password,
+:root[data-theme="blue"] body .btn-base.btn-password {
+  background: rgba(37, 99, 235, 0.08) !important;
+  color: #12386B !important;
+  border: 1px solid rgba(37, 99, 235, 0.32) !important;
+}
+:root[data-theme="blue"] .hero-title,
+:root[data-theme="dark"] .page-title,
+:root[data-theme="dark"] .hero-title {
+  color: var(--zy-ink-head) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+:root[data-theme="blue"] .nav-btn,
+:root[data-theme="dark"] .nav-btn { border-bottom-color: rgba(125, 180, 255, 0.45) !important; }
+
+/* 下载页等页面里写死的橙色文案与按钮 */
+:root[data-theme="blue"] .tagline,
+:root[data-theme="blue"] .page-subtitle,
+:root[data-theme="blue"] .subtitle,
+:root[data-theme="blue"] .hero-subtitle,
+:root[data-theme="dark"] .tagline,
+:root[data-theme="dark"] .page-subtitle,
+:root[data-theme="dark"] .subtitle,
+:root[data-theme="dark"] .hero-subtitle {
+  color: var(--zy-ink-soft) !important;
+  text-shadow: none !important;
+}
+:root[data-theme="blue"] .card-title,
+:root[data-theme="blue"] .section-header,
+:root[data-theme="blue"] .channel-title,
+:root[data-theme="blue"] .version-info,
+:root[data-theme="dark"] .card-title,
+:root[data-theme="dark"] .section-header,
+:root[data-theme="dark"] .channel-title,
+:root[data-theme="dark"] .version-info {
+  color: var(--zy-ink-head) !important;
+  text-shadow: none !important;
+}
+:root[data-theme="blue"] .btn,
+:root[data-theme="dark"] .btn {
+  background: linear-gradient(135deg, var(--zy-btn-a), var(--zy-btn-b)) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 0 var(--zy-btn-edge), 0 15px 30px var(--zy-glow) !important;
+}
+:root[data-theme="blue"] .btn:hover,
+:root[data-theme="dark"] .btn:hover {
+  background: linear-gradient(135deg, var(--zy-accent-2), var(--zy-accent)) !important;
+  box-shadow: 0 8px 0 var(--zy-btn-edge), 0 18px 36px var(--zy-glow) !important;
+}
+:root[data-theme="blue"] .btn *,
+:root[data-theme="dark"] .btn * { color: #fff !important; }
+:root[data-theme="blue"] .btn svg,
+:root[data-theme="dark"] .btn svg { fill: #fff; stroke: #fff; }
+/* 次要按钮（ghost）保持描边风格 */
+:root[data-theme="blue"] .btn.ghost,
+:root[data-theme="blue"] .btn.ghost * {
+  background: rgba(255, 255, 255, 0.86) !important;
+  color: #12386B !important;
+  box-shadow: 0 6px 18px rgba(23, 65, 143, 0.14) !important;
+  fill: #12386B;
+  stroke: #12386B;
+}
+:root[data-theme="dark"] .btn.ghost,
+:root[data-theme="dark"] .btn.ghost * {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #DCE8F8 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32) !important;
+  fill: #DCE8F8;
+  stroke: #DCE8F8;
+}
+:root[data-theme="blue"] .download-card,
+:root[data-theme="dark"] .download-card {
+  border-color: var(--zy-card-border) !important;
+  box-shadow: 0 10px 30px rgba(7, 20, 45, 0.35) !important;
+}
+:root[data-theme="blue"] .download-card:hover,
+:root[data-theme="dark"] .download-card:hover { border-color: var(--zy-accent) !important; }
+
+:root[data-theme="blue"] .error-message,
+:root[data-theme="blue"] .error-title,
+:root[data-theme="dark"] .error-message,
+:root[data-theme="dark"] .error-title { color: var(--zy-ink-head) !important; }
+:root[data-theme="blue"] .error-desc,
+:root[data-theme="blue"] .error-text,
+:root[data-theme="dark"] .error-desc,
+:root[data-theme="dark"] .error-text { color: var(--zy-ink-soft) !important; }
+
+/* download.html 里的 btn-download / btn-password */
+:root[data-theme="blue"] .btn-download,
+:root[data-theme="dark"] .btn-download {
+  background: linear-gradient(135deg, var(--zy-btn-a), var(--zy-btn-b)) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: 0 2px 8px var(--zy-glow) !important;
+}
+:root[data-theme="blue"] .btn-download:hover,
+:root[data-theme="dark"] .btn-download:hover {
+  background: linear-gradient(135deg, var(--zy-accent-2), var(--zy-accent)) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 24px var(--zy-glow) !important;
+}
+:root[data-theme="blue"] .btn-download *,
+:root[data-theme="dark"] .btn-download * { color: #fff !important; }
+:root[data-theme="blue"] .btn-password,
+:root[data-theme="dark"] .btn-password {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: var(--zy-accent) !important;
+  border-color: var(--zy-accent) !important;
+}
+:root[data-theme="blue"] .btn-password:hover,
+:root[data-theme="dark"] .btn-password:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: #fff !important;
+}
+:root[data-theme="blue"] a:not(.nav-btn):not(.zy-btn):not(.btn),
+:root[data-theme="dark"] a:not(.nav-btn):not(.zy-btn):not(.btn) {
+  color: var(--zy-accent-deep) !important;
+}
+:root[data-theme="dark"] a:not(.nav-btn):not(.zy-btn):not(.btn) {
+  color: #9EC5FF !important;
+}
+/* 暗夜下深蓝链接在深底上几乎看不见，改用亮蓝 */
+:root[data-theme="blue"] body .social-links a,
+:root[data-theme="dark"] body .social-links a {
+  color: var(--zy-ink-soft) !important;
+}
+/* 白底次级按钮 / 快捷卡（action-btn 一类）在深色主题下换底 */
+:root[data-theme="dark"] .action-btn,
+:root[data-theme="dark"] .quick-link {
+  background: rgba(96, 165, 250, 0.16) !important;
+  border-color: rgba(158, 197, 255, 0.34) !important;
+  color: #EAF2FF !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+}
+:root[data-theme="blue"] .action-btn,
+:root[data-theme="blue"] .quick-link {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  color: #12386B !important;
+  box-shadow: 0 6px 18px rgba(23, 65, 143, 0.12) !important;
+}
+:root[data-theme="dark"] body .social-links a { color: #C5D6EC !important; }
+:root[data-theme="dark"] body .nav-btn {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #DCE8F8 !important;
+}
+:root[data-theme="blue"] body .nav-btn {
+  background: rgba(255, 255, 255, 0.78) !important;
+  color: var(--zy-nav-text) !important;
+}
+:root[data-theme="blue"] .navbar,
+:root[data-theme="dark"] .navbar {
+  background: var(--zy-nav-bg) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.18) !important;
+}
+:root[data-theme="blue"] .nav-btn,
+:root[data-theme="dark"] .nav-btn { color: var(--zy-nav-text) !important; }
+:root[data-theme="blue"] footer,
+:root[data-theme="dark"] footer {
+  background: var(--zy-footer-bg) !important;
+  color: var(--zy-footer-text) !important;
+  border-top-color: var(--zy-footer-border) !important;
+}
+:root[data-theme="blue"] footer a, :root[data-theme="dark"] footer a { color: var(--zy-footer-text) !important; }
+:root[data-theme="blue"] footer h3, :root[data-theme="dark"] footer h3 { color: var(--zy-footer-head) !important; }
+:root[data-theme="dark"] .content-card,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .glass,
+:root[data-theme="dark"] .feature-card,
+:root[data-theme="dark"] .download-card,
+:root[data-theme="dark"] .info-card,
+:root[data-theme="dark"] .person-card,
+:root[data-theme="dark"] .doc-card,
+:root[data-theme="dark"] .release-card,
+:root[data-theme="dark"] .box,
+:root[data-theme="dark"] .panel {
+  background: var(--zy-card-bg) !important;
+  border-color: var(--zy-card-border) !important;
+  color: var(--zy-ink) !important;
+}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--zy-ink) !important;
+  border-color: var(--zy-card-border) !important;
+}
+:root[data-theme="dark"] pre,
+:root[data-theme="dark"] code,
+:root[data-theme="dark"] blockquote {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--zy-ink) !important;
+}
+:root[data-theme="dark"] hr { border-color: var(--zy-card-border) !important; }
+/* 暗夜下统一各页卡片容器（按具体类名，避免命中 card-title 等内部元素） */
+:root[data-theme="dark"] .content-card,
+:root[data-theme="dark"] .download-card,
+:root[data-theme="dark"] .info-card,
+:root[data-theme="dark"] .meta-card,
+:root[data-theme="dark"] .person-card,
+:root[data-theme="dark"] .doc-card,
+:root[data-theme="dark"] .release-card,
+:root[data-theme="dark"] .wiki-card,
+:root[data-theme="dark"] [class*="sidebar"],
+:root[data-theme="dark"] [class*="panel"],
+:root[data-theme="dark"] [class*="wiki-content"],
+:root[data-theme="dark"] [class*="glass"] {
+  background: var(--zy-card-bg) !important;
+  border-color: var(--zy-card-border) !important;
+}
+
+/* 背景光斑 / 粒子 / 指针光晕：仅保留样式定义，页面默认不注入，避免覆盖正文 */
+.zy-aurora { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.zy-aurora span {
+  position: absolute; border-radius: 50%; filter: blur(70px); animation: zyDrift 24s ease-in-out infinite alternate;
+}
+.zy-aurora .zy-b1 { width: 44vw; height: 44vw; left: -12vw; top: -8vw; background: var(--zy-blob-1); }
+.zy-aurora .zy-b2 { width: 38vw; height: 38vw; right: -12vw; top: 20vh; background: var(--zy-blob-2); animation-duration: 28s; animation-delay: -6s; }
+.zy-aurora .zy-b3 { width: 46vw; height: 46vw; left: 26vw; bottom: -22vw; background: var(--zy-blob-3); animation-duration: 32s; animation-delay: -12s; }
+@keyframes zyDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4vw, 3vh, 0) scale(1.07); }
+  100% { transform: translate3d(-3vw, 5vh, 0) scale(1.02); }
+}
+.zy-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.85; transition: opacity 0.4s ease; }
+.zy-glow-cursor {
+  position: fixed; top: 0; left: 0; width: 440px; height: 440px; margin: -220px 0 0 -220px;
+  border-radius: 50%; pointer-events: none; z-index: -1; opacity: 0; transition: opacity 0.5s ease; will-change: transform;
+  background: radial-gradient(circle at center, var(--zy-glow-cursor) 0%, transparent 68%);
+}
+body[data-fx="on"] .zy-glow-cursor { opacity: 1; }
+body[data-fx="off"] .zy-canvas,
+body[data-fx="off"] .zy-glow-cursor { opacity: 0; }
+body[data-bg="still"] { animation-play-state: paused !important; }
+
+/* ===== 滚动进度条 ===== */
+.zy-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 1200; pointer-events: none; background: var(--zy-progress-track); }
+.zy-progress span {
+  display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--zy-accent-2), var(--zy-accent), var(--zy-accent-deep));
+  box-shadow: 0 0 12px var(--zy-glow);
+}
+
+/* ===== 导航细节 ===== */
+.navbar.zy-scrolled { box-shadow: 0 10px 32px rgba(0, 0, 0, 0.18); }
+.nav-btn { position: relative; }
+.nav-btn::after {
+  content: ''; position: absolute; left: 20px; right: 20px; bottom: 4px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--zy-accent-2), var(--zy-accent));
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-btn:hover::after { transform: scaleX(1); }
+.nav-btn svg { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.nav-btn:hover svg { transform: rotate(-8deg) scale(1.08); }
+
+/* ===== 按钮光泽与水波纹 ===== */
+.btn { position: relative; overflow: hidden; transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, background 0.3s ease; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px var(--zy-glow); }
+.btn::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 28%, var(--zy-sheen) 46%, transparent 62%);
+  transform: translateX(-140%); transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn:hover::after { transform: translateX(140%); }
+.zy-ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.5); transform: scale(0); pointer-events: none; animation: zyRipple 0.65s ease-out forwards; }
+@keyframes zyRipple { to { transform: scale(2.6); opacity: 0; } }
+
+/* ===== 外观菜单 ===== */
+.zy-dock { position: fixed; top: 12px; right: 22px; z-index: 1300; }
+.zy-toggle {
+  position: relative; width: 44px; height: 44px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.32); background: var(--zy-card-bg-strong); color: var(--zy-accent-deep);
+  display: grid; place-items: center; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.zy-toggle svg { width: 22px; height: 22px; transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.zy-toggle:hover { transform: translateY(-2px) scale(1.06); border-color: var(--zy-accent); box-shadow: 0 10px 26px var(--zy-glow); }
+.zy-toggle:hover svg { transform: rotate(24deg); }
+.zy-toggle[aria-expanded="true"] { border-color: var(--zy-accent); box-shadow: 0 10px 26px var(--zy-glow); }
+.zy-dot {
+  position: absolute; right: 7px; top: 7px; width: 7px; height: 7px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--zy-accent-2), var(--zy-accent-deep));
+  box-shadow: 0 0 8px var(--zy-glow); animation: zyDot 2.4s ease-in-out infinite;
+}
+@keyframes zyDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.65; } }
+
+.zy-panel {
+  position: absolute; top: calc(100% + 14px); right: 0; width: 316px; max-width: calc(100vw - 24px);
+  padding: 20px; border-radius: 20px; background: var(--zy-panel-bg); border: 1px solid var(--zy-panel-border);
+  box-shadow: var(--zy-panel-shadow); color: var(--zy-panel-text);
+  backdrop-filter: blur(26px) saturate(140%); -webkit-backdrop-filter: blur(26px) saturate(140%);
+  transform-origin: 92% 0; opacity: 0; transform: translateY(-10px) scale(0.94); pointer-events: none; visibility: hidden;
+  transition: opacity 0.32s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s;
+}
+.zy-panel.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; visibility: visible; }
+.zy-panel h4 { font-size: 1.02rem; letter-spacing: 1px; color: var(--zy-panel-text); display: flex; align-items: center; gap: 8px; }
+.zy-panel h4::before { content: ''; width: 6px; height: 18px; border-radius: 3px; background: linear-gradient(180deg, var(--zy-accent-2), var(--zy-accent-deep)); box-shadow: 0 0 10px var(--zy-glow); }
+.zy-panel .zy-sub { margin: 6px 0 0 14px; font-size: 0.78rem; color: var(--zy-panel-sub); opacity: 0.85; letter-spacing: 0.5px; }
+.zy-sec { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--zy-panel-line); }
+.zy-label { font-size: 0.72rem; letter-spacing: 2px; color: var(--zy-panel-sub); margin-bottom: 8px; opacity: 0.9; }
+.zy-swatches { display: flex; flex-direction: column; gap: 6px; }
+.zy-swatch {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 11px; border-radius: 13px;
+  border: 1px solid transparent; background: transparent; color: var(--zy-panel-text); font-family: inherit;
+  font-size: 0.92rem; font-weight: 500; cursor: pointer; text-align: left;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+.zy-swatch:hover { background: var(--zy-panel-hover); transform: translateX(3px); }
+.zy-swatch.active { background: var(--zy-panel-active); border-color: var(--zy-panel-active-border); }
+.zy-dot-preview {
+  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 6px 14px rgba(0, 0, 0, 0.18);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+.zy-swatch.active .zy-dot-preview { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9), 0 8px 22px var(--zy-glow); transform: scale(1.05); }
+.zy-swatch-text { display: flex; flex-direction: column; line-height: 1.35; }
+.zy-swatch-name { font-size: 0.93rem; font-weight: 600; letter-spacing: 0.5px; }
+.zy-swatch-desc { font-size: 0.7rem; font-weight: 400; color: var(--zy-panel-sub); opacity: 0.8; }
+.zy-check {
+  margin-left: auto; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--zy-accent); color: #fff; opacity: 0; transform: scale(0.5);
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.zy-check svg { width: 10px; height: 10px; }
+.zy-swatch.active .zy-check { opacity: 1; transform: scale(1); }
+.zy-switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px;
+  cursor: pointer; font-size: 0.9rem; font-weight: 500;
+}
+.zy-switch-row small { display: block; font-size: 0.7rem; color: var(--zy-panel-sub); opacity: 0.8; font-weight: 400; }
+.zy-input { position: absolute; opacity: 0; width: 0; height: 0; }
+.zy-track {
+  position: relative; flex: none; width: 46px; height: 26px; border-radius: 99px;
+  background: var(--zy-panel-line); border: 1px solid var(--zy-panel-line);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+.zy-thumb {
+  position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.zy-input:checked ~ .zy-track { background: linear-gradient(135deg, var(--zy-accent-2), var(--zy-accent-deep)); border-color: transparent; box-shadow: 0 0 14px var(--zy-glow); }
+.zy-input:checked ~ .zy-track .zy-thumb { transform: translateX(20px); }
+.zy-input:focus-visible ~ .zy-track { outline: 2px solid var(--zy-accent); outline-offset: 2px; }
+.zy-foot { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--zy-panel-line); font-size: 0.72rem; color: var(--zy-panel-sub); opacity: 0.75; text-align: center; }
+
+/* ===== 回到顶部 / 提示 ===== */
+.zy-top {
+  position: fixed; right: 26px; bottom: 26px; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; border: 1px solid var(--zy-card-border); background: var(--zy-card-bg-strong);
+  color: var(--zy-accent-deep); cursor: pointer; z-index: 900;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+  opacity: 0; transform: translateY(16px) scale(0.9); pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+.zy-top.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.zy-top:hover { box-shadow: 0 14px 32px var(--zy-glow); transform: translateY(-3px) scale(1.05); }
+.zy-top svg { width: 18px; height: 18px; }
+.zy-toast {
+  position: fixed; left: 50%; bottom: 34px; z-index: 1250; padding: 11px 22px; border-radius: 99px;
+  background: var(--zy-panel-bg); border: 1px solid var(--zy-panel-border); color: var(--zy-panel-text);
+  font-size: 0.86rem; letter-spacing: 1px; box-shadow: var(--zy-panel-shadow);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  opacity: 0; transform: translate(-50%, 18px) scale(0.96); pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); white-space: nowrap;
+}
+.zy-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+/* 锁定配色的页面（如 403）不显示主题选择 */
+body[data-no-theme="1"] .zy-sec-theme { display: none !important; }
+
+/* ===== 滚动条 ===== */
+html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 99px; background: linear-gradient(180deg, var(--zy-accent-2), var(--zy-accent-deep)); }
+::-webkit-scrollbar-thumb:hover { background: var(--zy-accent-deep); }
+
+/* ===== 响应式与降级 ===== */
+@media (max-width: 768px) {
+  .zy-dock { right: 12px; top: 10px; }
+  .zy-toggle { width: 40px; height: 40px; border-radius: 12px; }
+  .zy-panel { width: 292px; padding: 16px; }
+  .zy-top { right: 14px; bottom: 14px; width: 40px; height: 40px; }
+  .zy-glow-cursor, .zy-canvas { display: none; }
+}
+@media (hover: none) { .zy-glow-cursor { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .zy-aurora span, .zy-dot, h1 { animation: none !important; }
+  .zy-glow-cursor, .zy-canvas { display: none; }
+  .btn::after, .nav-btn::after { transition: none; }
+}
+/* ===== ZYY SKIN END ===== */
+
+/* ===== ZYY SKIN END ===== */
+
+</style>
+  <meta name="theme-color" content="#D97706">
+</head>
+<body data-bg="flow" data-fx="on" data-zy-page="26N16-pre-1-html.html">
+<!-- ZYY SKIN START -->
+<div class="zy-progress" aria-hidden="true"><span id="zyProgressBar"></span></div>
+<div class="zy-dock" id="zyDock">
+  <button class="zy-toggle" id="zyToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="zyPanel" aria-label="打开外观设置">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.5 3.3-3.4 3.3h-1.2a2 2 0 0 0-1.6 3.2c.5.7.2 1.8-.7 2.1-.6.2-1.4.1-2.1.1z"/>
+      <circle cx="7.6" cy="10.2" r="1.05" fill="currentColor" stroke="none"/>
+      <circle cx="11" cy="7.2" r="1.05" fill="currentColor" stroke="none"/>
+      <circle cx="15.2" cy="9.2" r="1.05" fill="currentColor" stroke="none"/>
+      <circle cx="16.6" cy="13.1" r="1.05" fill="currentColor" stroke="none"/>
+    </svg>
+    <span class="zy-dot" aria-hidden="true"></span>
+  </button>
+
+  <div class="zy-panel" id="zyPanel" role="dialog" aria-label="外观设置">
+    <h4>外观设置</h4>
+    <p class="zy-sub">主题配色与视觉特效</p>
+
+    <div class="zy-sec zy-sec-theme">
+      <div class="zy-label">主题配色</div>
+      <div class="zy-swatches" role="radiogroup" aria-label="主题配色">
+        <button class="zy-swatch active" type="button" role="radio" aria-checked="true" data-theme="amber" data-label="琥珀暖阳">
+          <span class="zy-dot-preview" style="background:linear-gradient(135deg,#FDE68A,#F59E0B,#B45309)" aria-hidden="true"></span>
+          <span class="zy-swatch-text">
+            <span class="zy-swatch-name">琥珀暖阳</span>
+            <span class="zy-swatch-desc">默认主题 · 暖金渐变</span>
+          </span>
+          <span class="zy-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span>
+        </button>
+        <button class="zy-swatch" type="button" role="radio" aria-checked="false" data-theme="blue" data-label="蔚蓝渐变">
+          <span class="zy-dot-preview" style="background:linear-gradient(135deg,#EAF6FF,#38BDF8,#1D4ED8)" aria-hidden="true"></span>
+          <span class="zy-swatch-text">
+            <span class="zy-swatch-name">蔚蓝渐变</span>
+            <span class="zy-swatch-desc">浅蓝 → 深蓝</span>
+          </span>
+          <span class="zy-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span>
+        </button>
+        <button class="zy-swatch" type="button" role="radio" aria-checked="false" data-theme="dark" data-label="暗夜模式">
+          <span class="zy-dot-preview" style="background:linear-gradient(135deg,#1B3157,#0A1122,#000000)" aria-hidden="true"></span>
+          <span class="zy-swatch-text">
+            <span class="zy-swatch-name">暗夜模式</span>
+            <span class="zy-swatch-desc">深空蓝黑 · 低光护眼</span>
+          </span>
+          <span class="zy-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="zy-sec">
+      <div class="zy-label">视觉特效</div>
+      <label class="zy-switch-row" for="zyOptBg">
+        <span>流动背景<small>渐变缓慢偏移</small></span>
+        <input class="zy-input" type="checkbox" id="zyOptBg" checked>
+        <span class="zy-track" aria-hidden="true"><span class="zy-thumb"></span></span>
+      </label>
+      <label class="zy-switch-row" for="zyOptFx">
+        <span>光效增强<small>光带扫过 · 水波纹 · 悬停动效</small></span>
+        <input class="zy-input" type="checkbox" id="zyOptFx" checked>
+        <span class="zy-track" aria-hidden="true"><span class="zy-thumb"></span></span>
+      </label>
+    </div>
+
+    <div class="zy-foot">设置会自动保存在本机浏览器</div>
+  </div>
+</div>
+
+<button class="zy-top" id="zyTop" type="button" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V6M5.5 12.5 12 6l6.5 6.5"/></svg>
+</button>
+<div class="zy-toast" id="zyToast" role="status" aria-live="polite"></div>
+<!-- ZYY SKIN END -->
+
+
+    <nav class="navbar">
+        <div class="nav-links">
+            <a href="/" class="nav-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1.13em" height="1em" viewBox="0 0 576 512"><path fill="currentColor" d="M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c0 2.7-.2 5.4-.5 8.1v16.2c0 22.1-17.9 40-40 40h-16c-1.1 0-2.2 0-3.3-.1c-1.4.1-2.8.1-4.2.1L416 512h-24c-22.1 0-40-17.9-40-40v-88c0-17.7-14.3-32-32-32h-64c-17.7 0-32 14.3-32 32v88c0 22.1-17.9 40-40 40h-55.9c-1.5 0-3-.1-4.5-.2c-1.2.1-2.4.2-3.6.2h-16c-22.1 0-40-17.9-40-40V360c0-.9 0-1.9.1-2.8v-69.7h-32c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7l255.4 224.5c8 7 12 15 11 24"></path></svg>
+                首页
+            </a>
+            <a href="/#directory" class="nav-btn scroll-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 448 512"><path fill="currentColor" d="M96 0C43 0 0 43 0 96v320c0 53 43 96 96 96h320c17.7 0 32-14.3 32-32s-14.3-32-32-32v-64c17.7 0 32-14.3 32-32V32c0-17.7-14.3-32-32-32zm0 384h256v64H96c-17.7 0-32-14.3-32-32s14.3-32 32-32m32-240c0-8.8 7.2-16 16-16h192c8.8 0 16 7.2 16 16s-7.2 16-16 16H144c-8.8 0-16-7.2-16-16m16 48h192c8.8 0 16 7.2 16 16s-7.2 16-16 16H144c-8.8 0-16-7.2-16-16s7.2-16 16-16"></path></svg>
+                目录
+            </a>
+        </div>
+    </nav>
+
+    <div class="overlay">
+        <div class="container">
+            <div class="download-section">
+                <h2><a href="/images/"><img src="/images/pure_experience.png" alt="ZyyOS图标" width="48" height="48"></a>Zyy Maple Leaf OS 26N16-pre-1 预发布版下载</h2>
+                <p class="tagline">请选择您需要的下载渠道</p>
+
+                <div class="download-list">
+                    <div class="download-card">
+                        <div class="card-title"><a href="/403.html"><img src="https://ts3.tc.mm.bing.net/th/id/OADD2.1234751608850921_17QQXNDYTK0W8FV" alt="百度网盘" width="48" height="48"></a>百度网盘</div>
+                        <p>适合拥有百度网盘会员的用户，享受高速下载体验</p>
+                        <br>
+                        <a class="btn" href="https://pan.baidu.com/s/1jBYXWvah7PW8f7bHDbXb_A?pwd=CV16" target="_blank">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512"><path d="M0 0h512v512H0z" fill="none"/><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352zm368 56a24 24 0 1 1 0 48a24 24 0 1 1 0-48"/></svg>
+                            下载
+                        </a>
+                    </div>
+                    <div class="download-card">
+                        <div class="card-title"><a href="/403.html"><img src="https://ts2.tc.mm.bing.net/th/id/OADD2.8246447644849_1XS0FKIEEHVFD6TF3C" alt="夸克网盘" width="48" height="48"></a>夸克网盘</div>
+                        <p>无需会员，普通用户也能享受流畅的下载速度</p>
+                        <br>
+                        <a class="btn" href="https://pan.quark.cn/s/889886c966c4" target="_blank">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512"><path d="M0 0h512v512H0z" fill="none"/><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352zm368 56a24 24 0 1 1 0 48a24 24 0 1 1 0-48"/></svg>
+                            下载
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-column">
+                <h3>Zyy Maple Leaf OS</h3>
+                <p>一个动画和UI精美，功能强大的 Scratch 伪操作系统</p>
+                <a href="#"><img src="https://api.undz.cn/qrcode?text=https://zyyos.undz.cn/download/26N16-snapshot-4/&size=3" alt="二维码"></a>
+            </div>
+            <div class="footer-column">
+                <h3>资源</h3>
+                <ul>
+                    <li><a href="/download/">下载</a></li>
+                    <li><a href="/document/">文档</a></li>
+                    <li><a href="//www.bilibili.com/video/BV1BwZLBJETL/" target="_blank">教程</a></li>
+                    <li><a>博客</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>社区</h3>
+                <ul>
+                    <li><a href="//github.com/ZyyOS" target="_blank">GitHub</a></li>
+                    <li><a href="//space.bilibili.com/1056203124" target="_blank">哔哩哔哩</a></li>
+                    <li><a href="//space.bilibili.com/1056203124" target="_blank">讨论</a></li>
+                    <li><a href="//api.undz.cn/addqq?uid=3918080979">QQ</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>项目</h3>
+                <ul>
+                    <li><a href="/contributors/" target="_blank">贡献指南</a></li>
+                    <li><a href="//space.bilibili.com/1056203124" target="_blank">报告和请求</a></li>
+                    <li><a href="/about/">关于项目</a></li>
+                    <li><a href="//space.bilibili.com/1056203124" target="_blank">团队</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="copyright">
+            <a href="//icp.gov.moe/?keyword=20260885" target="_blank">萌ICP备20260885号</a>
+            <p>您当前访问的域名是：<span class="show-hostname"></span></p>
+            <br />
+            <a href="//space.bilibili.com/1056203124" target="_blank" style="text-decoration: none;color: #666;">&copy;2026 ZYY-Office团队</a>
+            | <a href="//undz.cn" target="_blank" style="text-decoration: none;color: #666;">韵典 技术支持</a>
+            | <a href="//www.02engine.org/" target="_blank" style="text-decoration: none;color: #666;">基于 Scratch 项目</a>
+            | <a href="./opensource.html" target="_blank" style="text-decoration: none;color: #666;">开源：已开源</a>
+        </div>
+    </footer>
+<script>
+  var hostname = window.location.hostname;
+  var elements = document.querySelectorAll('.show-hostname');
+  elements.forEach(function(element) {
+      element.textContent = hostname;
+  });
+</script>
+<div id="domain-modal">
+  <div class="modal-content">
+    <h2>该域名不受支持！</h2>
+    <p>虽然允许访问，但是该域名将不会续费！</p>
+    <button class="modal-btn" onclick="closeModal()">确定</button>
+  </div>
+</div>
+
+<script>
+(function checkDomain() {
+  const blockedDomains = [
+    "zyyos.exm2.eu.cc",
+    "z.ayd2.eu.cc",
+    "z.net2.eu.cc",
+    "zyy2.eu.cc"
+  ];
+  const currentHost = window.location.hostname;
+  const isBlocked = blockedDomains.some(domain => currentHost.includes(domain));
+  if (isBlocked) {
+    document.getElementById("domain-modal").style.display = "flex";
+  }
+})();
+function closeModal() {
+  document.getElementById("domain-modal").style.display = "none";
+}
+</script>
+
+<script>
+/* ===== ZYY SKIN JS START ===== */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var body = document.body;
+  var STORAGE_KEY = 'zyy-appearance-v1';
+  var THEME_META = { amber: '#D97706', blue: '#2563EB', dark: '#0A1122' };
+  var THEME_LABEL = { amber: '琥珀暖阳', blue: '蔚蓝渐变', dark: '暗夜模式' };
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var state = { theme: 'amber', bg: true, fx: true };
+  var fxRGB = '217,119,6';
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (saved && typeof saved === 'object') {
+      if (THEME_LABEL[saved.theme]) state.theme = saved.theme;
+      if (typeof saved.bg === 'boolean') state.bg = saved.bg;
+      if (typeof saved.fx === 'boolean') state.fx = saved.fx;
+    }
+  } catch (e) {}
+
+  var NO_THEME = body.hasAttribute('data-no-theme');
+
+  function persist() {
+    if (NO_THEME) return;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ----- 把页面里写死的橙色文字改成主题色 ----- */
+  var ZYC = 'data-zyc';
+
+  function rgb(s) {
+    var m = /rgba?\(([^)]+)\)/.exec(s || '');
+    if (!m) return null;
+    var p = m[1].split(',');
+    return { r: parseFloat(p[0]), g: parseFloat(p[1]), b: parseFloat(p[2]), a: p.length > 3 ? parseFloat(p[3]) : 1 };
+  }
+
+  function hue(c) {
+    var r = c.r / 255, g = c.g / 255, b = c.b / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (d === 0) return { h: 0, s: 0, l: (mx + mn) / 2 };
+    var l = (mx + mn) / 2;
+    var s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    var h;
+    if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+    else if (mx === g) h = ((b - r) / d + 2) / 6;
+    else h = ((r - g) / d + 4) / 6;
+    return { h: h * 360, s: s, l: l };
+  }
+
+  function clearRecolor() {
+    var els = document.querySelectorAll('[' + ZYC + ']');
+    for (var i = 0; i < els.length; i++) {
+      els[i].style.removeProperty('color');
+      els[i].style.removeProperty('-webkit-text-fill-color');
+      els[i].removeAttribute(ZYC);
+    }
+  }
+
+  function recolorLegacy(theme) {
+    clearRecolor();
+    if (theme === 'amber' || NO_THEME) return;
+    var head = getComputedStyle(root).getPropertyValue('--zy-ink-head').trim() || '#D6E4FA';
+    var soft = getComputedStyle(root).getPropertyValue('--zy-ink-soft').trim() || '#A9BBD4';
+    var list = body.querySelectorAll('*');
+    var cap = Math.min(list.length, 5000);
+    for (var i = 0; i < cap; i++) {
+      var el = list[i], tag = el.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG' || tag === 'PATH' || tag === 'IMG' || tag === 'CANVAS' || tag === 'BR' || tag === 'A') continue;
+      if (el.closest && el.closest('[class*="zy-"]')) continue;
+      if (el.closest && (el.closest('.btn') || el.closest('.btn-download'))) continue;
+      var cs;
+      try { cs = getComputedStyle(el); } catch (e2) { continue; }
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      var bg = rgb(cs.backgroundColor);
+      if (bg && bg.a > 0.12) continue;          /* 有色底的按钮/徽章保持原样 */
+      var fg = rgb(cs.color);
+      if (!fg || fg.a < 0.5) continue;
+      var h = hue(fg);
+      if (!(h.h >= 8 && h.h <= 55 && h.s >= 0.22 && h.l <= 0.8)) continue; /* 只看橙色系 */
+      var strong = /^H[1-6]$/.test(tag) || parseFloat(cs.fontSize) >= 19 || (parseInt(cs.fontWeight, 10) || 400) >= 700;
+      var val = strong ? head : soft;
+      el.style.setProperty('color', val, 'important');
+      el.style.setProperty('-webkit-text-fill-color', val, 'important');
+      el.setAttribute(ZYC, '1');
+    }
+  }
+
+  function readFxColor() {
+    var v = getComputedStyle(root).getPropertyValue('--zy-fx-rgb').trim();
+    return v || '217,119,6';
+  }
+
+  function markSwatches() {
+    var sw = document.querySelectorAll('.zy-swatch');
+    for (var i = 0; i < sw.length; i++) {
+      var on = sw[i].getAttribute('data-theme') === state.theme;
+      sw[i].classList.toggle('active', on);
+      sw[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+  }
+
+  function applyTheme(name) {
+    if (NO_THEME) {
+      root.removeAttribute('data-theme');
+      state.theme = 'amber';
+      clearRecolor();
+      return;
+    }
+    state.theme = name;
+    if (name === 'amber') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', name);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_META[name] || '#D97706');
+    markSwatches();
+    fxRGB = readFxColor();
+    recolorLegacy(name);
+    persist();
+  }
+
+  var dock = document.getElementById('zyDock');
+  var toggle = document.getElementById('zyToggle');
+  var panel = document.getElementById('zyPanel');
+  var optBg = document.getElementById('zyOptBg');
+  var optFx = document.getElementById('zyOptFx');
+  var toastEl = document.getElementById('zyToast');
+  var toastTimer;
+
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1700);
+  }
+  function openPanel() { panel.classList.add('open'); toggle.setAttribute('aria-expanded', 'true'); }
+  function closePanel() { panel.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
+
+  if (dock && toggle && panel) {
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (panel.classList.contains('open')) closePanel(); else openPanel();
+    });
+    panel.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function () { if (panel.classList.contains('open')) closePanel(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && panel.classList.contains('open')) { closePanel(); toggle.focus(); }
+    });
+    document.querySelectorAll('.zy-swatch').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var name = btn.getAttribute('data-theme');
+        if (!name || name === state.theme) return;
+        if (document.startViewTransition && !reduceMotion) {
+          try {
+            document.startViewTransition(function () { applyTheme(name); }).finished.catch(function () {});
+          } catch (err) { applyTheme(name); }
+        } else {
+          applyTheme(name);
+        }
+        toast('已切换至' + (btn.getAttribute('data-label') || THEME_LABEL[name]));
+      });
+    });
+  }
+
+  function applyToggles(saveIt) {
+    body.setAttribute('data-bg', state.bg ? 'flow' : 'still');
+    body.setAttribute('data-fx', state.fx ? 'on' : 'off');
+    if (optBg) optBg.checked = state.bg;
+    if (optFx) optFx.checked = state.fx;
+    if (saveIt) persist();
+  }
+  if (optBg) optBg.addEventListener('change', function () { state.bg = optBg.checked; applyToggles(true); toast(state.bg ? '已开启流动背景' : '已暂停流动背景'); });
+  if (optFx) optFx.addEventListener('change', function () { state.fx = optFx.checked; applyToggles(true); toast(state.fx ? '已开启光效增强' : '已关闭光效增强'); });
+
+  if (NO_THEME) {
+    var subEl = document.querySelector('#zyPanel .zy-sub');
+    if (subEl) subEl.textContent = '本页配色固定 · 仅调节视觉特效';
+  }
+
+  applyTheme(state.theme);
+  applyToggles(false);
+
+  /* 滚动进度、导航收缩、回到顶部 */
+  var bar = document.getElementById('zyProgressBar');
+  var navbar = document.querySelector('.navbar');
+  var toTop = document.getElementById('zyTop');
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      var top = window.pageYOffset || document.documentElement.scrollTop;
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var r = h > 0 ? Math.min(1, Math.max(0, top / h)) : 0;
+      if (bar) bar.style.transform = 'scaleX(' + r + ')';
+      if (navbar) navbar.classList.toggle('zy-scrolled', top > 30);
+      if (toTop) toTop.classList.toggle('show', top > 460);
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  if (toTop) toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); });
+
+  /* 指针光晕 */
+  var glow = document.getElementById('zyGlow');
+  if (glow && finePointer && !reduceMotion) {
+    var gx = window.innerWidth / 2, gy = window.innerHeight / 2, tx = gx, ty = gy, raf = null;
+    window.addEventListener('pointermove', function (e) {
+      tx = e.clientX; ty = e.clientY;
+      if (!raf) {
+        raf = requestAnimationFrame(function () {
+          gx += (tx - gx) * 0.18; gy += (ty - gy) * 0.18;
+          glow.style.transform = 'translate3d(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px,0)';
+          raf = null;
+        });
+      }
+    }, { passive: true });
+  }
+
+  /* 按钮水波纹 */
+  document.querySelectorAll('.btn, .nav-btn').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      if (reduceMotion) return;
+      var rect = el.getBoundingClientRect();
+      var size = Math.max(rect.width, rect.height);
+      var rp = document.createElement('span');
+      rp.className = 'zy-ripple';
+      rp.style.width = rp.style.height = size + 'px';
+      rp.style.left = (e.clientX - rect.left - size / 2) + 'px';
+      rp.style.top = (e.clientY - rect.top - size / 2) + 'px';
+      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+      el.style.overflow = 'hidden';
+      el.appendChild(rp);
+      setTimeout(function () { rp.remove(); }, 700);
+    });
+  });
+
+  /* 光尘粒子 */
+  var canvas = document.getElementById('zyCanvas');
+  if (canvas && !reduceMotion) {
+    var ctx = canvas.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0, ps = [];
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.max(12, Math.min(44, Math.round(W / 36)));
+      ps = [];
+      for (var i = 0; i < n; i++) {
+        ps.push({
+          x: Math.random() * W, y: Math.random() * H,
+          r: 1.6 + Math.random() * 6,
+          vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.18,
+          a: 0.05 + Math.random() * 0.12
+        });
+      }
+    }
+    function frame() {
+      requestAnimationFrame(frame);
+      if (!state.fx || document.hidden) return;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < ps.length; i++) {
+        var p = ps[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
+        if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20;
+        var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        g.addColorStop(0, 'rgba(' + fxRGB + ',' + p.a + ')');
+        g.addColorStop(0.6, 'rgba(' + fxRGB + ',' + (p.a * 0.45) + ')');
+        g.addColorStop(1, 'rgba(' + fxRGB + ',0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    var rt;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 180); });
+    resize(); frame();
+  }
+})();
+/* ===== ZYY SKIN JS END ===== */
+
+</script>
+</body>
+</html>
