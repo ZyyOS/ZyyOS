@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-ui="classic">
 <head>
   <link rel="icon" href="/favicon.png" sizes="any">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -11,7 +11,7 @@
   <meta name="sogou_site_verification" content="">
   <meta name="theme-color" content="#D97706">
   <title>Zyy Maple Leaf OS - 官方网站</title>
-  <link href="//fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
   <script type="application/ld+json">
 {
   "@context": "//schema.org",
@@ -1572,9 +1572,411 @@
     }    .announce-close { position: absolute; top: 8px; right: 8px; margin: 0; }
       .announce-text { flex-basis: 100%; }
     }
+
+/* ===================== 升级层 v3：排版 / 观感 / 特效 ===================== */
+/* 设计令牌桥接：把全站皮肤用的 --zy-* 映射到本页既有色板，改一处全站一致 */
+:root {
+  --zy-accent: var(--accent);
+  --zy-accent-2: var(--accent-2);
+  --zy-accent-deep: var(--accent-deep);
+  --zy-ink: var(--ink);
+  --zy-ink-soft: var(--ink-soft);
+  --zy-ink-head: var(--ink-head);
+
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --sh-1: 0 2px 8px rgba(120, 53, 15, 0.08);
+  --sh-2: 0 12px 30px rgba(120, 53, 15, 0.16);
+  --sh-3: 0 26px 64px rgba(120, 53, 15, 0.24);
+  --line-hi: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+:root[data-theme="blue"] {
+  --sh-2: 0 12px 32px rgba(23, 65, 143, 0.16);
+  --sh-3: 0 26px 64px rgba(23, 65, 143, 0.26);
+}
+:root[data-theme="dark"] {
+  --sh-1: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --sh-2: 0 14px 34px rgba(0, 0, 0, 0.46);
+  --sh-3: 0 28px 70px rgba(0, 0, 0, 0.58);
+  --line-hi: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- 首屏过渡遮罩 ---------- */
+.intro-veil {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, var(--bg-2), var(--bg-4) 58%, var(--bg-5));
+  opacity: 1;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+html.zyy-intro-on .intro-veil { display: grid; }
+.intro-veil.is-done { opacity: 0; visibility: hidden; }
+.intro-mark {
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  color: var(--ink-head);
+  text-transform: uppercase;
+  animation: veilPulse 1.1s ease-in-out infinite;
+}
+.intro-mark::after {
+  content: '';
+  display: block;
+  height: 2px;
+  margin-top: 12px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: veilSweep 1.1s ease-in-out infinite;
+}
+@keyframes veilPulse { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+@keyframes veilSweep {
+  0% { transform: scaleX(0.2); opacity: 0.4; }
+  50% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(0.2); opacity: 0.4; }
+}
+
+/* ---------- Hero 重构 ---------- */
+html[data-ui="modern"] .hero-section { gap: clamp(32px, 4.4vw, 72px); align-items: flex-start; }
+html[data-ui="modern"] .hero-section .content { flex: 1 1 58%; max-width: 600px; gap: 16px; }
+html[data-ui="modern"] .hero-section .media-container { flex: 1 1 40%; max-width: 620px; }
+
+.logo-wrap {
+  position: relative;
+  display: inline-flex;
+  width: max-content;
+  transform: translate3d(calc(var(--mx, 0) * 8px), calc(var(--my, 0) * 6px), 0);
+  transition: transform 0.4s ease-out;
+}
+.logo-halo {
+  position: absolute;
+  inset: -18px -22px;
+  border-radius: 30px;
+  background: radial-gradient(circle at 50% 46%, var(--btn-glow), transparent 70%);
+  filter: blur(8px);
+  opacity: 0.6;
+  animation: haloBreath 7s ease-in-out infinite;
+  pointer-events: none;
+}
+.logo { position: relative; z-index: 1; }
+@keyframes haloBreath {
+  0%, 100% { opacity: 0.45; transform: scale(0.97); }
+  50% { opacity: 0.75; transform: scale(1.03); }
+}
+
+.hero-badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent-on);
+  background: linear-gradient(135deg, var(--accent-2), var(--accent-deep));
+  box-shadow: 0 6px 18px var(--btn-glow);
+}
+.hero-badge.ghost {
+  color: var(--ink-soft);
+  background: var(--bg-card);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--sh-1);
+}
+
+.hero-title {
+  font-size: clamp(2.15rem, 4.1vw, 3.3rem);
+  line-height: 1.06;
+  letter-spacing: 0.005em;
+  margin: 2px 0 0;
+}
+/* —— 细部打磨：图标底座 / 状态条 / 段落节奏 —— */
+.f-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.45));
+  border: 1px solid var(--card-border);
+  box-shadow: 0 4px 12px rgba(120, 53, 15, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.f-icon img { width: 22px; height: 22px; object-fit: contain; }
+:root[data-theme="dark"] .f-icon {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.stat-cap { font-size: 0.76rem; letter-spacing: 0.12em; color: var(--ink-head); opacity: 0.72; }
+html[data-ui="modern"] .directory-section { margin-top: 26px; }
+.section-divider { margin: 58px 0 6px; }
+
+.hero-sub {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.78;
+  color: var(--ink-soft);
+  max-width: 34em;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- 特性网格 ---------- */
+.features.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px 0 0;
+}
+.features .feature-card {
+  padding: 18px 18px 16px;
+  border-radius: var(--r-md);
+  border-left-width: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 140px;
+  box-shadow: var(--sh-1), var(--line-hi);
+  transform: perspective(1000px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg))
+             translate3d(var(--dx, 0px), var(--dy, 0px), 0);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.4s ease, border-color 0.35s ease, background 0.4s ease;
+  will-change: transform;
+}
+.features .feature-card:hover {
+  --dy: -4px;
+  transform: perspective(1000px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg))
+             translate3d(0, var(--dy, 0px), 0);
+  box-shadow: var(--sh-2), var(--line-hi);
+}
+.features .feature-card .f-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+}
+.features .feature-card .f-icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+}
+.features .feature-card:hover .f-icon img {
+  transform: scale(1.12) rotate(-5deg);
+  filter: drop-shadow(0 0 6px var(--btn-glow));
+}
+.features .feature-card strong {
+  font-size: 0.98rem;
+  letter-spacing: 0.02em;
+}
+.features .feature-card .f-desc {
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.features .feature-card .f-desc a { color: inherit; }
+
+/* ---------- 状态条 ---------- */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 8px;
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--sh-1), var(--line-hi);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.stat-item { display: flex; flex-direction: column; gap: 3px; text-align: center; }
+.stat-num {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--ink-head);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.stat-cap { font-size: 0.72rem; letter-spacing: 0.1em; color: var(--ink-soft); }
+@media (max-width: 640px) {
+  .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+}
+
+/* ---------- 下载区 → 双 CTA ---------- */
+html[data-ui="modern"] .download-card { border-radius: var(--r-lg); box-shadow: var(--sh-2), var(--line-hi); }
+.download-card::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.7;
+}
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+.btn-ghost {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 26px;
+  margin-top: 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-head);
+  text-decoration: none;
+  background: var(--bg-card-strong);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--sh-1), var(--line-hi);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  overflow: hidden;
+}
+.btn-ghost:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: var(--sh-2), var(--line-hi);
+}
+.btn-ghost:active { transform: translateY(1px); }
+
+/* ---------- 小节过渡 ---------- */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 76px 0 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  color: var(--ink-head);
+}
+.section-divider::before,
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent) 45%, transparent);
+  opacity: 0.45;
+}
+.section-divider span { opacity: 0.8; }
+
+/* ---------- 目录分组 ---------- */
+html[data-ui="modern"] .directory-grid { max-width: 900px; gap: 30px; }
+.dir-group { display: flex; flex-direction: column; gap: 12px; }
+.dir-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--ink-head);
+  margin-bottom: 2px;
+}
+.dir-group-head i {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.dir-group-head::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  opacity: 0.35;
+}
+.dir-cards { display: flex; flex-direction: column; gap: 12px; }
+
+.directory-card {
+  border-radius: var(--r-md);
+  padding: 16px 20px;
+  box-shadow: var(--sh-1), var(--line-hi);
+  transform: perspective(1000px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg))
+             translate3d(var(--dx, 0px), var(--dy, 0px), 0);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.4s ease, border-color 0.35s ease, background 0.4s ease;
+  will-change: transform;
+}
+.directory-card:hover {
+  --dx: 4px;
+  --dy: -2px;
+  transform: perspective(1000px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg))
+             translate3d(var(--dx, 0px), var(--dy, 0px), 0);
+  box-shadow: var(--sh-2), var(--line-hi);
+}
+
+/* ---------- 导航胶囊 ---------- */
+.navbar.scrolled {
+  padding: 6px 0;
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: var(--sh-2);
+}
+.navbar.scrolled .nav-links { gap: 26px; }
+.navbar.scrolled .nav-btn { padding: 8px 16px; }
+
+/* ---------- 回到顶部：环形进度 ---------- */
+.to-top { width: 52px; height: 52px; }
+.to-top .top-ring {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  pointer-events: none;
+}
+.top-ring circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+/* ---------- 媒体列粘性 ---------- */
+@media (min-width: 1101px) {
+  html[data-ui="modern"] .media-container { position: sticky; top: 108px; align-self: flex-start; }
+}
+
+/* ---------- 小屏收敛 ---------- */
+@media (max-width: 768px) {
+  .hero-title { letter-spacing: 0; }
+  .features.feature-grid { grid-template-columns: 1fr; }
+  .section-divider { margin-top: 56px; }
+  .cta-row { flex-direction: column; align-items: stretch; }
+  .btn, .btn-ghost { width: 100%; }
+}
+/* ===== 界面风格双轨：经典版 / 升级版 ===== */
+.ui-modern, .ui-classic { display: contents; }
+html[data-ui="classic"] .ui-modern { display: none !important; }
+html[data-ui="modern"] .ui-classic { display: none !important; }
+html[data-ui="classic"] .ui-classic [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+html[data-ui="classic"] .ui-classic #downloadCardLegacy { display: none; }
 </style>
+<script>
+  /* 首屏过渡：24 小时内只播一次；减少动效偏好下不播 */
+  try {
+    var __pref = JSON.parse(localStorage.getItem('zyy-appearance-v1') || '{}') || {};
+    var __modern = !!__pref.ui;
+    document.documentElement.setAttribute('data-ui', __modern ? 'modern' : 'classic');
+    if (__modern && !localStorage.getItem('zyy-intro-seen') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('zyy-intro-on');
+    }
+  } catch (e) {}
+</script>
 </head>
 <body data-bg="flow" data-fx="on">
+  <div class="intro-veil" id="introVeil" aria-hidden="true">
+    <span class="intro-mark">Zyy Maple Leaf OS</span>
+  </div>
   <div class="scroll-progress" aria-hidden="true"><span id="progressBar"></span></div>
 
   <div class="aurora" aria-hidden="true">
@@ -1654,6 +2056,15 @@
         </div>
 
         <div class="panel-section">
+          <div class="panel-label">界面风格</div>
+          <label class="switch-row" for="optUi">
+            <span class="switch-text">全新界面<small>现代排版 · 动效升级（关闭恢复经典版）</small></span>
+            <input class="switch-input" type="checkbox" id="optUi">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="panel-section">
           <div class="panel-label">视觉特效</div>
           <label class="switch-row" for="optBg">
             <span class="switch-text">流动背景<small>渐变缓慢流动</small></span>
@@ -1670,7 +2081,6 @@
         <div class="panel-foot">设置会自动保存在本机浏览器</div>
       </div>
     </div>
-    </div>
   </nav>
 
   <div class="overlay">
@@ -1684,21 +2094,34 @@
         </span>
         <button class="announce-close" id="announceClose" type="button" aria-label="关闭公告">&times;</button>
       </div>
-      <div class="hero-section">
+      <div class="ui-modern">
+            <div class="hero-section">
         <div class="content">
-            <a href="/"><img src="./images/zyyos_icon.png" alt="ZyyOS图标" class="logo"></a>
-          <p class="tagline">Zyy Maple Leaf OS是一个动画和UI精美，功能强大的 Scratch 伪操作系统</p>
-          <p class="tagline">革命性的操作系统体验</p>
-          <ul class="features">
-              <li class="sheen" data-reveal><a href="./images/"><img src="./images/pure_experience.png" alt="纯粹体验" width="20" height="20"></a><strong>纯粹体验</strong><br>去除冗余设计，还原最纯粹的操作系统交互逻辑</li>
-              <li class="sheen" data-reveal><a href="./images/"><img src="./images/rapid_response.png" alt="极速响应" width="20" height="20"></a><strong>极速响应</strong><br>该系统将Scratch编程体验提升到全新高度。无需Scratch宿主，独立运行，极致性能</li>
-              <li class="sheen" data-reveal><a href="./images/"><img src="./images/security_sandbox.png" alt="安全沙盒" width="20" height="20"></a><strong>安全沙盒</strong><br>创新的权限管理系统，每个应用在隔离环境中运行，保护核心系统安全，防止恶意代码破坏系统稳定性。</li>
-              <li class="sheen" data-reveal><a href="./images/"><img src="./images/multi-end_support.png" alt="多端支持" width="20" height="18"></a><strong>多端支持</strong> - 支持 x86 和 ARM 架构，可在 Windows、MacOS、教育平板等多种设备上运行，满足不同场景需求。</li>
+            <div class="logo-wrap">
+              <span class="logo-halo" aria-hidden="true"></span>
+              <a href="/"><img src="./images/zyyos_icon.png" alt="Zyy Maple Leaf OS 图标" class="logo"></a>
+            </div>
+          <h1 class="hero-title">Zyy Maple Leaf OS</h1>
+          <p class="hero-sub">一个动画与 UI 精美、功能强大的 Scratch 伪操作系统。无需宿主、独立运行，多端可用，带来革命性的操作体验。</p>
+          <ul class="features feature-grid">
+              <li class="feature-card sheen" data-reveal><span class="f-icon"><img src="./images/pure_experience.png" alt="纯粹体验" width="24" height="24"></span><strong>纯粹体验</strong><span class="f-desc">去除冗余设计，还原最纯粹的操作系统交互逻辑</span></li>
+              <li class="feature-card sheen" data-reveal><span class="f-icon"><img src="./images/rapid_response.png" alt="极速响应" width="24" height="24"></span><strong>极速响应</strong><span class="f-desc">该系统将Scratch编程体验提升到全新高度。无需Scratch宿主，独立运行，极致性能</span></li>
+              <li class="feature-card sheen" data-reveal><span class="f-icon"><img src="./images/security_sandbox.png" alt="安全沙盒" width="24" height="24"></span><strong>安全沙盒</strong><span class="f-desc">创新的权限管理系统，每个应用在隔离环境中运行，保护核心系统安全，防止恶意代码破坏系统稳定性。</span></li>
+              <li class="feature-card sheen" data-reveal><span class="f-icon"><img src="./images/multi-end_support.png" alt="多端支持" width="24" height="22"></span><strong>多端支持</strong><span class="f-desc">支持 x86 和 ARM 架构，可在 Windows、MacOS、教育平板等多种设备上运行，满足不同场景需求。</span></li>
           </ul>
           <div class="download-card sheen" data-reveal>
-            <p class="version-line" style="margin-bottom: 10px;"><strong>最新版本：</strong> v1.2 (26N16-pre-1预发布版)</p>
-            <a class="btn" href="./download/" id="downloadBtn" target="_self"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512"><path d="M0 0h512v512H0z" fill="none" /><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352zm368 56a24 24 0 1 1 0 48a24 24 0 1 1 0-48" /></svg>
+            <p class="version-line" style="margin-bottom: 4px;"><strong>最新版本：</strong> v1.2 · 26N16-pre-1 预发布版 · 已开源</p>
+            <div class="cta-row">
+              <a class="btn" href="./download/" id="downloadBtn" target="_self"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512"><path d="M0 0h512v512H0z" fill="none" /><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352zm368 56a24 24 0 1 1 0 48a24 24 0 1 1 0-48" /></svg>
                 立即下载体验</a>
+              <a class="btn-ghost" href="/opensource/" target="_self">查看开源公告</a>
+            </div>
+          </div>
+          <div class="stat-strip" data-reveal>
+            <div class="stat-item"><span class="stat-num">v1.2</span><span class="stat-cap">最新版本</span></div>
+            <div class="stat-item"><span class="stat-num">26N</span><span class="stat-cap">版本系列</span></div>
+            <div class="stat-item"><span class="stat-num">已开源</span><span class="stat-cap">源码公开</span></div>
+            <div class="stat-item"><span class="stat-num">Mods</span><span class="stat-cap">模块化扩展</span></div>
           </div>
         </div>
         <div class="media-container">
@@ -1713,7 +2136,201 @@
                 </div>
             </div>
 
+            <div class="section-divider" aria-hidden="true"><span>目录</span></div>
+            </div>
+
+            <div class="ui-classic">
+<div class="hero-section">
+        <div class="content">
+            <a href="/"><img src="./images/zyyos_icon.png" alt="ZyyOS图标" class="logo"></a>
+          <p class="tagline">Zyy Maple Leaf OS是一个动画和UI精美，功能强大的 Scratch 伪操作系统</p>
+          <p class="tagline">革命性的操作系统体验</p>
+          <ul class="features">
+              <li class="sheen" data-reveal><a href="./images/"><img src="./images/pure_experience.png" alt="纯粹体验" width="20" height="20"></a><strong>纯粹体验</strong><br>去除冗余设计，还原最纯粹的操作系统交互逻辑</li>
+              <li class="sheen" data-reveal><a href="./images/"><img src="./images/rapid_response.png" alt="极速响应" width="20" height="20"></a><strong>极速响应</strong><br>该系统将Scratch编程体验提升到全新高度。无需Scratch宿主，独立运行，极致性能</li>
+              <li class="sheen" data-reveal><a href="./images/"><img src="./images/security_sandbox.png" alt="安全沙盒" width="20" height="20"></a><strong>安全沙盒</strong><br>创新的权限管理系统，每个应用在隔离环境中运行，保护核心系统安全，防止恶意代码破坏系统稳定性。</li>
+              <li class="sheen" data-reveal><a href="./images/"><img src="./images/multi-end_support.png" alt="多端支持" width="20" height="18"></a><strong>多端支持</strong> - 支持 x86 和 ARM 架构，可在 Windows、MacOS、教育平板等多种设备上运行，满足不同场景需求。</li>
+          </ul>
+          <div class="download-card sheen" data-reveal>
+            <p class="version-line" style="margin-bottom: 10px;"><strong>最新版本：</strong> v1.2 (26N16-pre-1预发布版)</p>
+            <a class="btn" href="./download/" data-legacy-download target="_self"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512"><path d="M0 0h512v512H0z" fill="none" /><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352zm368 56a24 24 0 1 1 0 48a24 24 0 1 1 0-48" /></svg>
+                立即下载体验</a>
+          </div>
+        </div>
+        <div class="media-container">
+          <h2>预览截图</h2>
+          <div class="image-container sheen" data-reveal>
+              <a href="./images/"><img src="./images/system-preview.png" alt="Zyy Maple Leaf OS 界面预览"></a>
+          </div>
+          <h2>视频</h2>
+                    <div class="video-wrapper" data-reveal>
+                        <iframe src="//player.bilibili.com/player.html?isOutside=true&aid=116068035069706&bvid=BV1BwZLBJETL&cid=36056989821&p=1" allowfullscreen="true"></iframe>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+
+            <div class="ui-modern">
             <div class="directory-section" id="directory">
+                <div class="page-header" data-reveal>
+                    <h1>主站目录结构</h1>
+                    <p>该站点下的所有对应网址</p>
+                </div>
+                <div class="directory-grid">
+                    <div class="dir-group">
+                        <div class="dir-group-head" data-reveal><i>01</i><span>核心系统与文档</span></div>
+                        <div class="dir-cards">
+                            <div class="directory-card sheen" data-reveal="left">
+                                <div class="card-icon">
+                                    <a href="/">
+                                        <img src="./images/pure_experience.png" alt="ZyyOS图标">
+                                    </a>
+                                </div>
+                                <div class="card-content">
+                                    <h3>系统主站 (首页)</h3>
+                                    <div class="card-links">
+                                        <a href="//zyyos.undz.cn">zyyos.undz.cn</a>
+                                        <a href="//zyy.undz.cn">zyy.undz.cn</a>
+                                        <a href="//zyyos.io.hb.cn">zyyos.io.hb.cn</a>
+                                        <a href="//zyy.io.hb.cn">zyy.io.hb.cn</a>
+                                        <a href="//zyyos.exm2.eu.cc/">zyyos.exm2.eu.cc</a>
+                                        <a href="//z.ayd2.eu.cc">z.ayd2.eu.cc</a>
+                                        <a href="//z.net2.eu.cc">z.net2.eu.cc</a>
+                                        <a href="//zyy2.eu.cc">zyy2.eu.cc</a>
+                                    </div>
+                                    <p>您当前访问的域名是：<span class="show-hostname"></span></p>
+                                </div>
+                            </div>
+                            <div class="directory-card sheen" data-reveal="left">
+                                <div class="card-icon">
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512"><path d="M0 0h512v512H0z" fill="none" /><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352zm368 56a24 24 0 1 1 0 48a24 24 0 1 1 0-48" /></svg>
+                                </div>
+                                <div class="card-content">
+                                    <h3>系统下载页</h3>
+                                    <div class="card-links">
+                                        <a href="./download/">主页+/download/</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="directory-card sheen" data-reveal="left">
+                                <div class="card-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 448 512"><path fill="currentColor" d="M96 0C43 0 0 43 0 96v320c0 53 43 96 96 96h320c17.7 0 32-14.3 32-32s-14.3-32-32-32v-64c17.7 0 32-14.3 32-32V32c0-17.7-14.3-32-32-32zm0 384h256v64H96c-17.7 0-32-14.3-32-32s14.3-32 32-32m32-240c0-8.8 7.2-16 16-16h192c8.8 0 16 7.2 16 16s-7.2 16-16 16H144c-8.8 0-16-7.2-16-16m16 48h192c8.8 0 16 7.2 16 16s-7.2 16-16 16H144c-8.8 0-16-7.2-16-16s7.2-16 16-16"></path></svg>
+                                </div>
+                                <div class="card-content">
+                                    <h3>系统文档页</h3>
+                                    <div class="card-links">
+                                        <a href="./document/">主页+/document/</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="directory-card sheen" data-reveal="left">
+                                <div class="card-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="0.9em" height="0.9em" viewBox="0 0 512 512"><path fill="currentColor" d="M0 80C0 53.5 21.5 32 48 32h96c26.5 0 48 21.5 48 48V96H384V80c0-26.5 21.5-48 48-48h96c26.5 0 48 21.5 48 48v96c0 26.5-21.5 48-48 48H432c-26.5 0-48-21.5-48-48V160H192v16c0 1.7-.1 3.4-.3 5L272 288h96c26.5 0 48 21.5 48 48v96c0 26.5-21.5 48-48 48H272c-26.5 0-48-21.5-48-48V336c0-1.7 .1-3.4 .3-5L144 224H48c-26.5 0-48-21.5-48-48V80z"></path></svg>
+                                </div>
+                                <div class="card-content">
+                                    <h3>开源通知</h3>
+                                    <div class="card-links">
+                                        <a href="./opensource/">主页+/opensource/</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dir-group">
+                        <div class="dir-group-head" data-reveal><i>02</i><span>站点与社区</span></div>
+                        <div class="dir-cards">
+                            <div class="directory-card sheen" data-reveal="left">
+                                <div class="card-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 0 0-512a256 256 0 1 0 0 512m-40-176h24v-64h-24c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24h-80c-13.3 0-24-10.7-24-24s10.7-24 24-24m40-208a32 32 0 1 1 0 64a32 32 0 1 1 0-64"></path></svg>
+                                </div>
+                                <div class="card-content">
+                                    <h3>关于项目页</h3>
+                                    <div class="card-links">
+                                        <a href="./about/">主页+/about/</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="directory-card sheen" data-reveal="left">
+                                <div class="card-icon">
+                                    <svg class="svg-inline--fa fa-magnifying-glass" sizing="height" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="magnifying-glass" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" data-fa-i2svg=""><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"></path></svg>
+                                </div>
+                                <div class="card-content">
+                                    <h3>官方维基百科</h3>
+                                    <div class="card-links">
+                                        <a href="//wiki.undz.cn/">wiki.undz.cn</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="directory-card sheen" data-reveal="left">
+                                <div class="card-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 640 512"><path fill="currentColor" d="m323.4 85.2l-96.8 78.4c-16.1 13-19.2 36.4-7 53.1c12.9 17.8 38 21.3 55.3 7.8l99.3-77.2c7-5.4 17-4.2 22.5 2.8s4.2 17-2.8 22.5L373 188.8l139 128V128h-.7l-3.9-2.5L434.8 79c-15.3-9.8-33.2-15-51.4-15c-21.8 0-43 7.5-60 21.2m22.8 124.4l-51.7 40.2c-31.5 24.6-77.2 18.2-100.8-14.2c-22.2-30.5-16.6-73.1 12.7-96.8l83.2-67.3c-11.6-4.9-24.1-7.4-36.8-7.4C234 64 215.7 69.6 200 80l-72 48v224h28.2l91.4 83.4c19.6 17.9 49.9 16.5 67.8-3.1c5.5-6.1 9.2-13.2 11.1-20.6l17 15.6c19.5 17.9 49.9 16.6 67.8-2.9c4.5-4.9 7.8-10.6 9.9-16.5c19.4 13 45.8 10.3 62.1-7.5c17.9-19.5 16.6-49.9-2.9-67.8zM16 128c-8.8 0-16 7.2-16 16v208c0 17.7 14.3 32 32 32h32c17.7 0 32-14.3 32-32V128zm32 192a16 16 0 1 1 0 32a16 16 0 1 1 0-32m496-192v224c0 17.7 14.3 32 32 32h32c17.7 0 32-14.3 32-32V144c0-8.8-7.2-16-16-16zm32 208a16 16 0 1 1 32 0a16 16 0 1 1-32 0"></path></svg>
+                                </div>
+                                <div class="card-content">
+                                    <h3>贡献名单</h3>
+                                    <div class="card-links">
+                                        <a href="./contributors/">主页+/contributors/</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="directory-card sheen" data-reveal="left">
+                                <div class="card-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 640 512"><path fill="currentColor" d="M192 96a48 48 0 1 0 0-96 48 48 0 1 0 0 96zm-8 384V352h16V480c0 17.7 14.3 32 32 32s32-14.3 32-32V192h56 64 16c17.7 0 32-14.3 32-32s-14.3-32-32-32H384V64H576V256H384V224H320v48c0 26.5 21.5 48 48 48H592c26.5 0 48-21.5 48-48V48c0-26.5-21.5-48-48-48H368c-26.5 0-48 21.5-48 48v80H243.1 177.1c-33.7 0-64.9 17.7-82.3 46.6l-58.3 97c-9.1 15.1-4.2 34.8 10.9 43.9s34.8 4.2 43.9-10.9L120 256.9V480c0 17.7 14.3 32 32 32s32-14.3 32-32z"></path></svg>
+                                </div>
+                                <div class="card-content">
+                                    <h3>个人简介</h3>
+                                    <div class="card-links">
+                                        <a href="./profile/">主页+/profile/</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dir-group">
+                        <div class="dir-group-head" data-reveal><i>03</i><span>工具与扩展</span></div>
+                        <div class="dir-cards">
+                            <div class="directory-card sheen" data-reveal="left">
+                                <div class="card-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512"><path fill="currentColor" d="M352 96c0 14.3-3.1 27.9-8.8 40.2l52.8 91.2c-23.7 25.3-54.2 44.1-88.5 53.6L256 192l-68 117.5c21.5 6.8 44.3 10.5 68.1 10.5c70.7 0 133.8-32.7 174.9-84c11.1-13.8 31.2-16 45-5s16 31.2 5 45c-52.9 65.8-134 108-225 108c-35.4 0-69.4-6.4-100.7-18.1l-56.6 97.8c-4.7 8.1-11.7 14.7-20.1 18.9l-55.4 27.7c-5 2.5-10.9 2.2-15.6-.7S0 501.5 0 496v-55.4c0-8.4 2.2-16.7 6.5-24.1l60-103.7c-12.8-11.2-24.7-23.5-35.3-36.8c-11.1-13.8-8.8-33.9 5-45s33.9-8.8 45 5c5.7 7.1 11.8 13.8 18.2 20.1l69.4-119.9C163.2 124 160 110.4 160 96c0-53 43-96 96-96s96 43 96 96m21 297.9c32.6-12.8 62.5-30.8 88.9-52.9l43.7 75.5c4.2 7.3 6.5 15.6 6.5 24.1V496c0 5.5-2.9 10.7-7.6 13.6s-10.6 3.2-15.6.7l-55.4-27.7c-8.4-4.2-15.4-10.8-20.1-18.9zM256 128a32 32 0 1 0 0-64a32 32 0 1 0 0 64"></path></svg>
+                                </div>
+                                <div class="card-content">
+                                    <h3>静态网站托管</h3>
+                                    <div class="card-links">
+                                        <a href="./website-hosting/">主页+/website-hosting/</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="directory-card sheen" data-reveal="left">
+                                <div class="card-icon">
+                                    <svg class="svg-inline--fa fa-laptop-code fa-fw" sizing="both" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="laptop-code" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" data-fa-i2svg=""><path fill="currentColor" d="M64 96c0-35.3 28.7-64 64-64H512c35.3 0 64 28.7 64 64V352H512V96H128V352H64V96zM0 403.2C0 392.6 8.6 384 19.2 384H620.8c10.6 0 19.2 8.6 19.2 19.2c0 42.4-34.4 76.8-76.8 76.8H76.8C34.4 480 0 445.6 0 403.2zM281 209l-31 31 31 31c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-48-48c-9.4-9.4-9.4-24.6 0-33.9l48-48c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9zM393 175l48 48c9.4 9.4 9.4 24.6 0 33.9l-48 48c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l31-31-31-31c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0z"></path></svg>
+                                </div>
+                                <div class="card-content">
+                                    <h3>在线代码编辑器</h3>
+                                    <div class="card-links">
+                                        <a href="./IDE/">主页+/IDE/</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="directory-card sheen" data-reveal="left">
+                                <div class="card-icon">
+                                    <svg class="svg-inline--fa fa-laptop-code fa-fw" sizing="both" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="laptop-code" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" data-fa-i2svg=""><path fill="currentColor" d="M192 104.8c0-9.2-5.8-17.3-13.2-22.8C167.2 73.3 160 61.3 160 48c0-26.5 28.7-48 64-48s64 21.5 64 48c0 13.3-7.2 25.3-18.8 34c-7.4 5.5-13.2 13.6-13.2 22.8c0 12.8 10.4 23.2 23.2 23.2H336c26.5 0 48 21.5 48 48v56.8c0 12.8 10.4 23.2 23.2 23.2c9.2 0 17.3-5.8 22.8-13.2c8.7-11.6 20.7-18.8 34-18.8c26.5 0 48 28.7 48 64s-21.5 64-48 64c-13.3 0-25.3-7.2-34-18.8c-5.5-7.4-13.6-13.2-22.8-13.2c-12.8 0-23.2 10.4-23.2 23.2V464c0 26.5-21.5 48-48 48H279.2c-12.8 0-23.2-10.4-23.2-23.2c0-9.2 5.8-17.3 13.2-22.8c11.6-8.7 18.8-20.7 18.8-34c0-26.5-28.7-48-64-48s-64 21.5-64 48c0 13.3 7.2 25.3 18.8 34c7.4 5.5 13.2 13.6 13.2 22.8c0 12.8-10.4 23.2-23.2 23.2H48c-26.5 0-48-21.5-48-48V343.2C0 330.4 10.4 320 23.2 320c9.2 0 17.3 5.8 22.8 13.2C54.7 344.8 66.7 352 80 352c26.5 0 48-28.7 48-64s-21.5-64-48-64c-13.3 0-25.3 7.2-34 18.8C40.5 250.2 32.4 256 23.2 256C10.4 256 0 245.6 0 232.8V176c0-26.5 21.5-48 48-48H168.8c12.8 0 23.2-10.4 23.2-23.2z"></path></svg>
+                                </div>
+                                <div class="card-content">
+                                    <h3>ZyyOS模组</h3>
+                                    <div class="card-links">
+                                        <a href="./mods/">主页+/mods/</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+            </div>
+
+            <div class="ui-classic">
+<div class="directory-section" data-legacy-directory>
                 <div class="page-header" data-reveal>
                     <h1>主站目录结构</h1>
                     <p>该站点下的所有对应网址</p>
@@ -1868,6 +2485,7 @@
                 </div>
             </div>
         </div>
+            </div>
     </div>
 
     <!-- --- 页脚 --- -->
@@ -1920,6 +2538,7 @@
     </footer>
 
 <button class="to-top" id="toTop" type="button" aria-label="回到顶部">
+  <svg class="top-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" transform="rotate(-90 50 50)"/></svg>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V6M5.5 12.5 12 6l6.5 6.5"/></svg>
 </button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1965,12 +2584,12 @@ function closeModal() {
 
   var body = document.body;
   var STORAGE_KEY = 'zyy-appearance-v1';
-  var DEFAULTS = { theme: 'amber', bg: true, fx: true };
+  var DEFAULTS = { theme: 'amber', bg: true, fx: true, ui: false };
   var THEME_META = { amber: '#D97706', blue: '#2563EB', dark: '#0A1122' };
   var THEME_LABEL = { amber: '琥珀暖阳', blue: '蔚蓝渐变', dark: '暗夜模式' };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var state = { theme: DEFAULTS.theme, bg: DEFAULTS.bg, fx: DEFAULTS.fx };
+  var state = { theme: DEFAULTS.theme, bg: DEFAULTS.bg, fx: DEFAULTS.fx, ui: DEFAULTS.ui };
 
   try {
     var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -1978,6 +2597,7 @@ function closeModal() {
       if (THEME_LABEL[saved.theme]) state.theme = saved.theme;
       if (typeof saved.bg === 'boolean') state.bg = saved.bg;
       if (typeof saved.fx === 'boolean') state.fx = saved.fx;
+      if (typeof saved.ui === 'boolean') state.ui = saved.ui;
     }
   } catch (e) {}
 
@@ -2073,6 +2693,35 @@ function closeModal() {
     optFx.checked = state.fx;
     if (persistIt) persist();
   }
+  /* ---------- 界面风格 ---------- */
+  var optUi = document.getElementById('optUi');
+  var dirModern = document.querySelector('.ui-modern .directory-section');
+  var dirClassic = document.querySelector('.ui-classic .directory-section');
+
+  function applyUi(on, persistIt) {
+    state.ui = !!on;
+    document.documentElement.setAttribute('data-ui', on ? 'modern' : 'classic');
+    if (optUi) optUi.checked = !!on;
+    if (dirModern && dirClassic) {
+      if (on) {
+        dirModern.id = 'directory';
+        dirClassic.removeAttribute('id');
+      } else {
+        dirClassic.id = 'directory';
+        dirModern.removeAttribute('id');
+      }
+    }
+    if (persistIt) persist();
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  }
+
+  if (optUi) {
+    optUi.addEventListener('change', function () {
+      applyUi(optUi.checked, true);
+      toast(optUi.checked ? '已切换至全新界面' : '已恢复经典界面');
+    });
+  }
+
   optBg.addEventListener('change', function () {
     state.bg = optBg.checked;
     applyToggles(true);
@@ -2087,6 +2736,7 @@ function closeModal() {
   /* ---------- 初始化 ---------- */
   setTheme(state.theme);
   applyToggles(false);
+  applyUi(state.ui, false);
 
   /* ---------- 滚动进度 / 导航状态 / 回到顶部 ---------- */
   var bar = document.getElementById('progressBar');
@@ -2210,7 +2860,10 @@ function closeModal() {
           r: 1.6 + Math.random() * 6.2,
           vx: (Math.random() - 0.5) * 0.22,
           vy: (Math.random() - 0.5) * 0.18,
-          a: 0.05 + Math.random() * 0.13
+          a: 0.05 + Math.random() * 0.13,
+          kind: (document.documentElement.getAttribute('data-ui') !== 'classic' && Math.random() < 0.22) ? 'streak' : 'dot',
+          len: 14 + Math.random() * 22,
+          sp: 0.6 + Math.random() * 0.9
         });
       }
     }
@@ -2227,6 +2880,21 @@ function closeModal() {
         if (p.x > W + 20) p.x = -20;
         if (p.y < -20) p.y = H + 20;
         if (p.y > H + 20) p.y = -20;
+        if (p.kind === 'streak') {
+          var ang = Math.atan2(p.vy, p.vx) || 0.2;
+          var ex = p.x - Math.cos(ang) * p.len * p.sp;
+          var ey = p.y - Math.sin(ang) * p.len * p.sp;
+          var lg = ctx.createLinearGradient(p.x, p.y, ex, ey);
+          lg.addColorStop(0, 'rgba(' + fxRGB + ',' + (p.a * 1.9) + ')');
+          lg.addColorStop(1, 'rgba(' + fxRGB + ',0)');
+          ctx.strokeStyle = lg;
+          ctx.lineWidth = Math.max(1, p.r * 0.28);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          continue;
+        }
         var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
         g.addColorStop(0, 'rgba(' + fxRGB + ',' + p.a + ')');
         g.addColorStop(0.6, 'rgba(' + fxRGB + ',' + (p.a * 0.45) + ')');
@@ -2270,6 +2938,73 @@ function closeModal() {
       setTimeout(function () { el.style.display = 'none'; }, 260);
     });
   })();
+</script>
+<script>
+/* ============ 升级层 v3：交互脚本 ============ */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* 1. 错峰入场：同组内依次延迟 60ms */
+  ['.dir-cards', '.feature-grid', '.stat-strip'].forEach(function (sel) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (wrap) {
+      Array.prototype.forEach.call(wrap.children, function (el, i) {
+        el.style.setProperty('--d', (i * 0.06).toFixed(2) + 's');
+      });
+    });
+  });
+
+  /* 2. 卡片 3D 倾斜（仅精细指针设备） */
+  if (fine && !reduce) {
+    Array.prototype.forEach.call(
+      document.querySelectorAll('.feature-card, .directory-card'),
+      function (card) {
+        card.addEventListener('pointermove', function (e) {
+          var r = card.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width - 0.5;
+          var py = (e.clientY - r.top) / r.height - 0.5;
+          card.style.setProperty('--ty', (px * 5).toFixed(2) + 'deg');
+          card.style.setProperty('--tx', (-py * 4).toFixed(2) + 'deg');
+        });
+        card.addEventListener('pointerleave', function () {
+          card.style.setProperty('--ty', '0deg');
+          card.style.setProperty('--tx', '0deg');
+        });
+      }
+    );
+  }
+
+  /* 3. 回到顶部的环形进度 */
+  var ring = document.querySelector('#toTop .top-ring circle');
+  if (ring) {
+    var C = 2 * Math.PI * 45;
+    ring.style.strokeDasharray = C.toFixed(1);
+    var updRing = function () {
+      var top = window.pageYOffset || document.documentElement.scrollTop;
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var r = h > 0 ? Math.min(1, Math.max(0, top / h)) : 0;
+      ring.style.strokeDashoffset = (C * (1 - r)).toFixed(1);
+    };
+    window.addEventListener('scroll', updRing, { passive: true });
+    updRing();
+  }
+
+  /* 4. 首屏过渡：播完即销毁并记忆 24 小时 */
+  var veil = document.getElementById('introVeil');
+  if (veil && document.documentElement.classList.contains('zyy-intro-on')) {
+    setTimeout(function () {
+      veil.classList.add('is-done');
+      try { localStorage.setItem('zyy-intro-seen', String(Date.now())); } catch (e) {}
+    }, 780);
+    setTimeout(function () {
+      if (veil.parentNode) veil.parentNode.removeChild(veil);
+      document.documentElement.classList.remove('zyy-intro-on');
+    }, 1580);
+  } else if (veil) {
+    veil.parentNode.removeChild(veil);
+  }
+})();
 </script>
 </body>
 </html>
