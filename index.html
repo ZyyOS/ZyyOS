@@ -549,6 +549,25 @@
       50% { transform: scale(1.35); opacity: 0.65; }
     }
 
+    /* ===== 语言切换（新增） ===== */
+    .lang-list { display: flex; gap: 8px; }
+    .lang-btn {
+      flex: 1;
+      padding: 9px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--panel-line);
+      background: transparent;
+      color: var(--panel-text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .lang-btn:hover { background: var(--panel-hover); }
+    .lang-btn.active { background: var(--panel-active); border-color: var(--panel-active-border); font-weight: 700; }
+    .lang-btn:focus-visible { outline: 2px solid var(--panel-active-border); outline-offset: 2px; }
+
     .theme-panel {
       position: absolute;
       top: calc(100% + 14px);
@@ -811,11 +830,11 @@
       transition: var(--transition);
       cursor: pointer;
       background: rgba(255, 255, 255, 0.3);
-      box-shadow: 0 4px 15px rgba(255, 165, 0, 0.2);
+      box-shadow: 0 10px 26px var(--btn-glow);
     }
     .logo:hover {
       transform: scale(1.1) translateY(-5px);
-      box-shadow: 0 20px 40px rgba(251, 191, 36, 0.5);
+      box-shadow: 0 22px 44px var(--btn-glow);
       animation: pulse 1.5s infinite;
     }
     .content {
@@ -907,7 +926,7 @@
       text-align: center;
       margin-top: 10px;
       border: 1px solid var(--card-border);
-      box-shadow: 0 10px 30px rgba(217, 119, 6, 0.15);
+      box-shadow: var(--card-shadow);
       overflow: hidden;
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.4s ease;
     }
@@ -1109,7 +1128,7 @@
       border-radius: 12px;
       padding: 15px 20px;
       border: 1px solid var(--card-border);
-      box-shadow: 0 4px 15px rgba(217, 119, 6, 0.15);
+      box-shadow: var(--card-shadow);
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.35s ease, background 0.45s ease;
       cursor: pointer;
       width: 100%;
@@ -2004,11 +2023,8 @@ html[data-ui="classic"] .ui-classic #downloadCardLegacy { display: none; }
       <button class="theme-toggle" id="themeToggle" type="button"
               aria-haspopup="true" aria-expanded="false" aria-controls="themePanel" aria-label="打开外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.5 3.3-3.4 3.3h-1.2a2 2 0 0 0-1.6 3.2c.5.7.2 1.8-.7 2.1-.6.2-1.4.1-2.1.1z"/>
-          <circle cx="7.6" cy="10.2" r="1.05" fill="currentColor" stroke="none"/>
-          <circle cx="11" cy="7.2" r="1.05" fill="currentColor" stroke="none"/>
-          <circle cx="15.2" cy="9.2" r="1.05" fill="currentColor" stroke="none"/>
-          <circle cx="16.6" cy="13.1" r="1.05" fill="currentColor" stroke="none"/>
+          <circle cx="12" cy="12" r="3.1"/>
+          <path d="M19.2 14.6a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.66 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9.1a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9.1a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.56 1.03z"/>
         </svg>
         <span class="toggle-dot" aria-hidden="true"></span>
       </button>
@@ -2076,6 +2092,14 @@ html[data-ui="classic"] .ui-classic #downloadCardLegacy { display: none; }
             <input class="switch-input" type="checkbox" id="optFx" checked>
             <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
           </label>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-label">语言 / Language</div>
+          <div class="lang-list" role="radiogroup" aria-label="语言 / Language">
+            <button class="lang-btn active" type="button" role="radio" aria-checked="true" data-lang="zh">中文</button>
+            <button class="lang-btn" type="button" role="radio" aria-checked="false" data-lang="en">English</button>
+          </div>
         </div>
 
         <div class="panel-foot">设置会自动保存在本机浏览器</div>
@@ -2322,6 +2346,17 @@ html[data-ui="classic"] .ui-classic #downloadCardLegacy { display: none; }
                                     </div>
                                 </div>
                             </div>
+                            <div class="directory-card sheen" data-reveal="left">
+                                <div class="card-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"><path d="M150 166h212c55 0 100 42 107 96l17 138c5 40-26 74-66 74-23 0-45-12-58-32l-28-45c-6-9-16-14-26-14H224c-10 0-20 5-26 14l-28 45c-13 20-35 32-58 32-40 0-71-34-66-74l17-138c7-54 52-96 107-96z" fill="currentColor" fill-opacity="0.14"/><path d="M172 226v66M139 259h66"/><circle cx="332" cy="240" r="17" fill="currentColor" stroke="none"/><circle cx="372" cy="282" r="17" fill="currentColor" stroke="none"/></svg>
+                                </div>
+                                <div class="card-content">
+                                    <h3>游戏中心</h3>
+                                    <div class="card-links">
+                                        <a href="./game/">主页+/game/</a>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2479,6 +2514,17 @@ html[data-ui="classic"] .ui-classic #downloadCardLegacy { display: none; }
                             <h3>ZyyOS模组</h3>
                             <div class="card-links">
                                 <a href="./mods/">主页+/mods/</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="directory-card sheen" data-reveal="left">
+                        <div class="card-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"><path d="M150 166h212c55 0 100 42 107 96l17 138c5 40-26 74-66 74-23 0-45-12-58-32l-28-45c-6-9-16-14-26-14H224c-10 0-20 5-26 14l-28 45c-13 20-35 32-58 32-40 0-71-34-66-74l17-138c7-54 52-96 107-96z" fill="currentColor" fill-opacity="0.14"/><path d="M172 226v66M139 259h66"/><circle cx="332" cy="240" r="17" fill="currentColor" stroke="none"/><circle cx="372" cy="282" r="17" fill="currentColor" stroke="none"/></svg>
+                        </div>
+                        <div class="card-content">
+                            <h3>游戏中心</h3>
+                            <div class="card-links">
+                                <a href="./game/">主页+/game/</a>
                             </div>
                         </div>
                     </div>
@@ -3005,6 +3051,40 @@ function closeModal() {
     veil.parentNode.removeChild(veil);
   }
 })();
+</script>
+<script>
+  (function () {
+    var LANG_KEY = 'zyy-lang';
+    var chips = document.querySelectorAll('#themePanel .lang-btn');
+    if (!chips.length) return;
+    var toastEl = document.getElementById('toast');
+    var timer;
+    function toast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(timer);
+      timer = setTimeout(function () { toastEl.classList.remove('show'); }, 1700);
+    }
+    function read() { try { return localStorage.getItem(LANG_KEY) || 'zh'; } catch (e) { return 'zh'; } }
+    function mark() {
+      var cur = read();
+      for (var i = 0; i < chips.length; i++) {
+        var on = chips[i].getAttribute('data-lang') === cur;
+        if (on) chips[i].classList.add('active'); else chips[i].classList.remove('active');
+        chips[i].setAttribute('aria-checked', on ? 'true' : 'false');
+      }
+    }
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].addEventListener('click', function () {
+        var lang = this.getAttribute('data-lang');
+        try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+        mark();
+        toast(lang === 'en' ? '英文版正在制作中，目前「关于」页可切换' : '已选择中文');
+      });
+    }
+    mark();
+  })();
 </script>
 </body>
 </html>
