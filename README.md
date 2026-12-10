@@ -1,56 +1,81 @@
 # 🍁 Zyy Maple Leaf OS
 
-> 一个动画和UI精美，功能强大的 Scratch 伪操作系统，提供极致的编程体验。
+> 一个动画与 UI 精美、功能强大的 Scratch 伪操作系统 —— 不用装 Scratch，打开就能进入属于自己的桌面。
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Scratch](https://img.shields.io/badge/Platform-Scratch-orange)
+![Platform](https://img.shields.io/badge/platform-Scratch%203.0-orange)
 ![Status](https://img.shields.io/badge/status-active-brightgreen)
+![Open%20Source](https://img.shields.io/badge/open--source-2026--11--29-success)
 
 ## ✨ 项目简介
 
-Zyy Maple Leaf OS 是一款基于 Scratch 平台开发的伪操作系统。它打破了传统 Scratch 项目的局限，通过精心设计的交互动画和强大的 UI 界面，为用户带来了极致的沉浸式编程体验。无论你是 Scratch 爱好者还是编程初学者，都能在这里找到属于你的乐趣。
+Zyy Maple Leaf OS（简称 ZyyOS）是一款基于 Scratch 3.0 开发的伪操作系统。它跳出了传统 Scratch 项目的边界：用一整套枫叶配色的界面、流畅的过渡动画和窗口 / 进程管理逻辑，把积木作品做成了一台"可以真的用起来"的小电脑。无论你是 Scratch 老手还是刚接触编程，都能在里面找到乐趣。
 
 ## 🌟 核心特性
 
-- **🎨 精美 UI 设计**：采用枫叶（Maple Leaf）主题配色，界面清新优雅，视觉体验极佳。
-- **🎬 丝滑流畅动画**：内置大量精心调优的过渡动画与交互特效，操作手感流畅自然。
-- **💻 强大的伪 OS 功能**：模拟真实操作系统的文件管理、多窗口切换、进程管理等功能。
-- **🧩 极致的编程体验**：底层逻辑严谨，代码结构清晰，为 Scratch 高阶编程提供了优秀的范本。
+- **🎨 精美 UI**：枫叶主题配色，琥珀暖阳 / 蔚蓝渐变 / 暗夜三套主题可一键切换。
+- **🎬 丝滑动画**：大量调优过的过渡与交互特效，窗口开合、面板切换都有反馈。
+- **💻 伪 OS 能力**：桌面、任务栏、多窗口切换、进程管理、设置面板一应俱全。
+- **🛡️ 安全沙盒**：每个应用在隔离环境中运行，保护核心系统稳定。
+- **🧩 可扩展**：模块化结构，支持通过 Mods 扩展功能。
+- **⚡ 开箱即用**：提供 .exe 与 HTML 两种发行形态，无需搭建 Scratch 环境。
 
 ## 🚀 快速开始
 
 ### 环境要求
-- 推荐使用Windows访问
-- 不需要支持 Scratch 3.0 运行环境的平台
 
-### 如何运行
-1. **在线体验**：直接访问我们的项目主页 [https://zyyos.undz.cn/download/] 。
-2. **本地运行**：
-   - 下载文件（.exe 格式）。
-   - 注：不需要打开 Scratch 哦~。
-   - 打开文件即可开始体验！
+- 推荐 Windows 10 / 11（.exe 版）；HTML 版任意现代浏览器均可。
+- **无需安装 Scratch 3.0**，也不依赖任何支持 Scratch 运行的平台。
 
-## 📂 项目目录/架构说明
+### 三种体验方式
 
-- **桌面与任务栏**：负责全局导航与多任务管理。
-- **设置面板**：支持个性化主题切换与系统参数调整。
+1. **在线体验**：直接访问 [https://zyy.undz.cn/download/](https://zyy.undz.cn/download/)。
+2. **下载 .exe**：从下载页获取安装包，双击即可运行，不必打开 Scratch。
+3. **下载 HTML 版**：解压后用浏览器打开 `index.html` 就能玩，免安装、可离线。
+
+> 备用镜像：`zyyos.undz.cn`、`zyyos.exm2.eu.cc`、`zyy.io.hb.cn`、`zyyos.io.hb.cn`、`zyy2.eu.cc`、`z.ayd2.eu.cc`、`z.net2.eu.cc`，主站打不开时可以换一个。
+
+## 📦 版本
+
+当前版本为 **26N 系列**的 v1.2 预发布版（`26N16-pre-1`），官网提供 exe 与 HTML 两种包；历史版本在 [版本归档](https://zyy.undz.cn/download/) 里可以找到。
+
+## 📂 目录结构
+
+- **桌面与任务栏**：全局导航、开始菜单与多任务管理。
+- **窗口管理器**：窗口拖动、层叠、最小化与还原。
+- **设置面板**：主题切换、视觉特效开关、系统参数调整。
+- **应用集**：文件管理、浏览器等内置应用，可在 Mods 中继续扩展。
 
 ## 🛠️ 技术栈
 
-- **开发平台**：02engine
-- **设计工具**：02engine
-- **开发语言**：Scratch Blocks (可视化积木编程)
+- **开发平台**：[02engine](https://www.02engine.org/)（Scratch 3.0 衍生创作平台）
+- **开发语言**：Scratch Blocks（可视化积木编程）
+- **发行形态**：打包 .exe / 单页 HTML
+- **官网**：纯静态 HTML + CSS + 原生 JavaScript，无框架依赖
+
+## 🔗 相关链接
+
+- 官网：<https://zyy.undz.cn>
+- 开源通知：<https://zyy.undz.cn/opensource/>
+- 使用文档：<https://zyy.undz.cn/document/>
+- Wiki：<https://wiki.undz.cn>
+- 源码仓库：<https://github.com/ZyyOS>
+- 视频演示：<https://www.bilibili.com/video/BV1BwZLBJETL/>
 
 ## 🤝 贡献指南
 
-我们非常欢迎任何形式的贡献！如果你发现了 Bug 或有新的功能建议：
-1. 请在 [https://zyyos.undz.cn/profile/] 中提交你的问题或建议。
-2. 如果你想直接参与开发，欢迎联系作者！
+欢迎任何形式的参与：
+
+1. 发现 Bug 或有功能建议，可在 [GitHub Issues](https://github.com/ZyyOS) 提交，或在 [反馈页](https://zyy.undz.cn/profile/) 留言。
+2. 想直接改代码，欢迎 Fork 后提交 PR，或在哔哩哔哩留言交流。
+3. 二次发布、引用或改造后的作品，请保留原作者署名。
 
 ## 📜 许可证
 
-本项目将在后期采用 [MIT 许可证](LICENSE)。那时候你可以自由地使用、修改和分发本项目，但请保留原作者的版权声明。
+本项目已于 **2026 年 11 月 29 日** 正式开源，采用 [MIT 许可证](LICENSE)。你可以自由使用、修改与分发，但请保留原作者的版权声明。
+
+开源不等于放弃版权，请遵守协议约定。
 
 ---
 
-> **💡 提示**：如果你喜欢 Zyy Maple Leaf OS，请给本项目点个 Star ⭐，这将是对开发者最大的鼓励！
+> **💡 提示**：如果这个项目对你有帮助，欢迎在 GitHub 点个 Star ⭐，这是对开发者最大的鼓励。
