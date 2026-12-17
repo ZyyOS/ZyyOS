@@ -323,6 +323,60 @@
             margin-bottom: 1rem;
             display: block;
   }
+    /* ===== PAGE UI v2 · 游戏中心 / 托管页共用 ===== */
+    .zf-wrap{max-width:1160px;margin:0 auto;padding:112px 20px 64px;display:flex;flex-direction:column;gap:56px;}
+    .zf-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;}
+    .zf-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:.74rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--zy-accent-deep,#B45309);background:var(--zy-card-bg,rgba(255,255,255,.55));border:1px solid var(--zy-card-border,rgba(255,255,255,.72));box-shadow:0 6px 18px var(--zy-glow,rgba(217,119,6,.18));}
+    .zf-eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--zy-accent,#D97706);box-shadow:0 0 0 4px rgba(217,119,6,.16);}
+    .zf-title{font-size:clamp(2rem,4.6vw,3.2rem);font-weight:800;line-height:1.18;letter-spacing:-.01em;margin:0;background:linear-gradient(120deg,var(--zy-accent-deep,#B45309),var(--zy-accent-2,#F59E0B) 52%,var(--zy-ink-head,#78350F));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+    .zf-sub{max-width:660px;margin:0;font-size:1.02rem;line-height:1.9;color:var(--zy-ink-soft,#92400E);}
+    .zf-sub a{color:var(--zy-accent-deep,#B45309);font-weight:700;text-decoration:none;border-bottom:1px dashed currentColor;}
+    .zf-sub code,.zf-step code{padding:1px 6px;border-radius:6px;background:var(--zy-panel-active,rgba(217,119,6,.13));font-size:.92em;}
+    .zf-meta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:2px;}
+    .zf-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;font-size:.8rem;font-weight:600;color:var(--zy-ink-head,#78350F);background:var(--zy-card-bg,rgba(255,255,255,.6));border:1px solid var(--zy-card-border,rgba(255,255,255,.72));box-shadow:0 4px 14px rgba(120,53,15,.06);}
+    .zf-pill b{color:var(--zy-accent-deep,#B45309);}
+    .zf-section{display:flex;flex-direction:column;gap:22px;}
+    .zf-sec-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+    .zf-sec-title{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:800;color:var(--zy-ink-head,#78350F);}
+    .zf-sec-title::before{content:"";width:4px;height:20px;border-radius:3px;background:linear-gradient(180deg,var(--zy-accent-2,#F59E0B),var(--zy-accent-deep,#B45309));}
+    .zf-sec-hint{font-size:.84rem;color:var(--zy-ink-soft,#92400E);opacity:.8;}
+    .zf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(276px,1fr));gap:18px;}
+    .zf-card{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:20px;background:var(--zy-card-bg,rgba(255,255,255,.6));border:1px solid var(--zy-card-border,rgba(255,255,255,.72));box-shadow:0 10px 26px rgba(120,53,15,.1);overflow:hidden;text-decoration:none;color:inherit;transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease,border-color .4s ease,background .4s ease;animation:zfIn .6s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*70ms);}
+    .zf-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.5) 47%,transparent 62%);transform:translateX(-130%);transition:transform .9s ease;pointer-events:none;}
+    .zf-card:hover,.zf-card:focus-visible{transform:translateY(-7px);border-color:var(--zy-panel-active-border,rgba(217,119,6,.38));box-shadow:0 22px 46px var(--zy-glow,rgba(217,119,6,.28));outline:none;}
+    .zf-card:hover::after{transform:translateX(130%);}
+    .zf-icon{width:54px;height:54px;flex:0 0 auto;border-radius:16px;display:grid;place-items:center;overflow:hidden;color:#fff;background:linear-gradient(135deg,var(--zy-accent-2,#F59E0B),var(--zy-accent-deep,#B45309));box-shadow:0 10px 20px var(--zy-glow,rgba(217,119,6,.3));transition:transform .5s cubic-bezier(.34,1.56,.64,1);}
+    .zf-icon img{width:100%;height:100%;object-fit:cover;display:block;font-size:0;line-height:0;}
+    .zf-icon svg{width:26px;height:26px;}
+    .zf-card:hover .zf-icon{transform:translateY(-2px) rotate(-6deg) scale(1.06);}
+    .zf-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    .zf-name{margin:0;font-size:1.1rem;font-weight:800;color:var(--zy-ink-head,#78350F);}
+    .zf-tag{font-size:.68rem;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;color:var(--zy-accent-deep,#B45309);background:var(--zy-panel-active,rgba(217,119,6,.13));border:1px solid var(--zy-panel-active-border,rgba(217,119,6,.32));}
+    .zf-desc{margin:0;font-size:.9rem;line-height:1.78;color:var(--zy-ink-soft,#92400E);}
+    .zf-cta{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-size:.87rem;font-weight:800;color:var(--zy-accent-deep,#B45309);}
+    .zf-cta svg{width:15px;height:15px;transition:transform .4s ease;}
+    .zf-card:hover .zf-cta svg{transform:translateX(5px);}
+    .zf-card--cta{background:linear-gradient(140deg,var(--zy-accent-2,#F59E0B),var(--zy-accent-deep,#B45309));border-color:transparent;box-shadow:0 16px 34px var(--zy-glow,rgba(217,119,6,.3));}
+    .zf-card--cta .zf-name,.zf-card--cta .zf-desc,.zf-card--cta .zf-cta{color:#fff;}
+    .zf-card--cta .zf-icon{background:rgba(255,255,255,.22);box-shadow:none;}
+    @media (min-width:980px){.zf-card--cta{grid-column:span 2;flex-direction:row;align-items:center;gap:22px;padding:26px 28px;}.zf-card--cta .zf-cta-main{flex:1;display:flex;flex-direction:column;gap:8px;}.zf-card--cta .zf-cta{margin-top:0;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.2);}}
+    .zf-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+    .zf-step{position:relative;padding:24px 22px;border-radius:18px;background:var(--zy-card-bg,rgba(255,255,255,.6));border:1px solid var(--zy-card-border,rgba(255,255,255,.72));box-shadow:0 8px 22px rgba(120,53,15,.08);}
+    .zf-num{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:.95rem;color:#fff;background:linear-gradient(135deg,var(--zy-accent-2,#F59E0B),var(--zy-accent-deep,#B45309));box-shadow:0 8px 16px var(--zy-glow,rgba(217,119,6,.28));margin-bottom:12px;}
+    .zf-step h4{margin:0 0 6px;font-size:1rem;font-weight:800;color:var(--zy-ink-head,#78350F);}
+    .zf-step p{margin:0;font-size:.87rem;line-height:1.75;color:var(--zy-ink-soft,#92400E);}
+    .copyright a{color:var(--zy-footer-text,#FCD34D);text-decoration:none;border-bottom:1px dashed rgba(252,211,77,.45);transition:color .25s ease,border-color .25s ease;}
+    .copyright a:hover{color:#fff;border-bottom-color:#fff;}
+    .copyright p{margin:8px 0;font-size:.9rem;color:var(--zy-footer-text,#FDE68A);opacity:.9;}
+    @keyframes zfIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @media (max-width:720px){
+      .zf-wrap{padding:96px 14px 48px;gap:44px;}
+      .zf-grid,.zf-steps{grid-template-columns:1fr;}
+      .zf-sub{font-size:.96rem;}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .zf-card,.zf-icon,.zf-card::after,.zf-cta svg{animation:none!important;transition:none!important;}
+    }
     /* ===== ZYY SKIN START ===== */
 /* ===== ZYY SKIN START ===== */
 /* 主题令牌（仅用于本站新增组件与换色层，不影响页面原有变量） */
@@ -1103,60 +1157,54 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
         </div>
     </nav>
 
-    <div class="overlay">
-        <div class="container">
-            <div class="page-header">
-                <h1>Zyy游戏中心</h1>
-                <p>在浏览器里直接开玩，无需下载、无需安装</p>
-            </div>
-            <div class="directory-grid">
-                <p class="web">这里收录了运行在网页里的小游戏，全部免安装、点开即玩。
-                作品由<a href="/profile/">ZYY-Office</a>贡献，玩法与画面会持续更新。</p>
-
-                <div class="directory-card">
-                    <div class="card-icon">
-                        <img src="https://p2.ssl.qhimgs1.com/sdr/400__/t04a13b4bb6c3adba72.png" alt="我的世界图标">
-                    </div>
-                    <div class="card-content">
-                        <h3>我的世界2D版</h3>
-                        <div class="card-links">
-                            <p>Scratch制作的2D版我的世界，挖矿、建造、探索</p>
-                            <a href="/mc2d/">主页+./mc2d/</a>
-                        </div>
-                    </div>
+        <div class="overlay">
+        <div class="zf-wrap">
+            <header class="zf-hero">
+                <span class="zf-eyebrow">Game Center</span>
+                <h1 class="zf-title">Zyy 游戏中心</h1>
+                <p class="zf-sub">这里收录了运行在网页里的小游戏，全部免安装、点开即玩。作品由 <a href="/profile/">ZYY-Office</a> 贡献，玩法与画面会持续更新。</p>
+                <div class="zf-meta">
+                    <span class="zf-pill"><b>3</b> 款游戏</span>
+                    <span class="zf-pill">免安装</span>
+                    <span class="zf-pill">点开即玩</span>
+                    <span class="zf-pill">持续更新</span>
                 </div>
+            </header>
 
-                <div class="directory-card">
-                    <div class="card-icon">
-                        <img src="https://s1.aigei.com/src/img/jpg/40/4096d86f3cba4d199af6db3618db5697.jpg?imageMogr2/auto-orient/thumbnail/!282x282r/gravity/Center/crop/282x282/quality/85/%7CimageView2/2/w/282&e=2051020800&token=P7S2Xpzfz11vAkASLTkfHN7Fw-oOZBecqeJaxypL:mbmoek9hcG0KnsLq1EnP8Nh0sGM=" alt="扫雷图标">
-                    </div>
-                    <div class="card-content">
-                        <h3>扫雷小游戏</h3>
-                        <div class="card-links">
-                            <p>经典扫雷</p>
-                            <a href="/minesweeper/">主页+./minesweeper/</a>
-                        </div>
-                    </div>
+            <section class="zf-section">
+                <div class="zf-sec-head">
+                    <div class="zf-sec-title">全部游戏</div>
+                    <div class="zf-sec-hint">点击卡片直接进入</div>
                 </div>
+                <div class="zf-grid">
+                    <a class="zf-card" href="/mc2d/" style="--i:0">
+                        <span class="zf-icon"><img src="https://p2.ssl.qhimgs1.com/sdr/400__/t04a13b4bb6c3adba72.png" alt="我的世界 2D 版图标"></span>
+                        <div class="zf-title-row"><h3 class="zf-name">我的世界 2D 版</h3><span class="zf-tag">沙盒</span></div>
+                        <p class="zf-desc">用 Scratch 制作的 2D 版我的世界，挖矿、建造、探索，想玩就玩。</p>
+                        <span class="zf-cta">开始游戏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                    </a>
 
-                <div class="directory-card">
-                    <div class="card-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512" style="width:40px;height:40px" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="256" cy="256" r="132"/>
-                            <path d="M256 74v56M256 382v56M74 256h56M382 256h56"/>
-                            <circle cx="256" cy="256" r="30"/>
-                        </svg>
-                    </div>
-                    <div class="card-content">
-                        <h3>2D 枪战</h3>
-                        <div class="card-links">
-                            <p>超级好玩的射击小游戏，一人一枪，杀穿无尽尸潮</p>
-                            <a href="/2D-Gunfight/">主页+./2D-Gunfight/</a>
-                        </div>
-                    </div>
+                    <a class="zf-card" href="/minesweeper/" style="--i:1">
+                        <span class="zf-icon"><img src="https://s1.aigei.com/src/img/jpg/40/4096d86f3cba4d199af6db3618db5697.jpg?imageMogr2/auto-orient/thumbnail/!282x282r/gravity/Center/crop/282x282/quality/85/%7CimageView2/2/w/282&amp;e=2051020800&amp;token=P7S2Xpzfz11vAkASLTkfHN7Fw-oOZBecqeJaxypL:mbmoek9hcG0KnsLq1EnP8Nh0sGM=" alt="扫雷小游戏图标"></span>
+                        <div class="zf-title-row"><h3 class="zf-name">扫雷小游戏</h3><span class="zf-tag">经典</span></div>
+                        <p class="zf-desc">经典扫雷，标记雷区、快速开路，考验推理与手速。</p>
+                        <span class="zf-cta">开始游戏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                    </a>
+
+                    <a class="zf-card" href="/2D-Gunfight/" style="--i:2">
+                        <span class="zf-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="256" cy="256" r="132"/>
+                                <path d="M256 74v56M256 382v56M74 256h56M382 256h56"/>
+                                <circle cx="256" cy="256" r="30"/>
+                            </svg>
+                        </span>
+                        <div class="zf-title-row"><h3 class="zf-name">2D 枪战</h3><span class="zf-tag">射击</span></div>
+                        <p class="zf-desc">超级好玩的射击小游戏，一人一枪，杀穿无尽尸潮。</p>
+                        <span class="zf-cta">开始游戏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                    </a>
                 </div>
-            </div>
-            </div>
+            </section>
         </div>
     </div>
     <footer>
