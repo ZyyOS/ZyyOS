@@ -323,6 +323,78 @@
             margin-bottom: 1rem;
             display: block;
   }
+    /* ===== PAGE UI v2 · 游戏中心 / 托管页共用 ===== */
+    .zf-wrap{max-width:1160px;margin:0 auto;padding:112px 20px 64px;display:flex;flex-direction:column;gap:56px;}
+    .zf-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;}
+    .zf-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:.74rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--zy-accent-deep,#B45309);background:var(--zy-card-bg,rgba(255,255,255,.55));border:1px solid var(--zy-card-border,rgba(255,255,255,.72));box-shadow:0 6px 18px var(--zy-glow,rgba(217,119,6,.18));}
+    .zf-eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--zy-accent,#D97706);box-shadow:0 0 0 4px rgba(217,119,6,.16);}
+    .zf-title{font-size:clamp(2rem,4.6vw,3.2rem);font-weight:800;line-height:1.18;letter-spacing:-.01em;margin:0;background:linear-gradient(120deg,var(--zy-accent-deep,#B45309),var(--zy-accent-2,#F59E0B) 52%,var(--zy-ink-head,#78350F));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+    .zf-sub{max-width:660px;margin:0;font-size:1.02rem;line-height:1.9;color:var(--zy-ink-soft,#92400E);}
+    .zf-sub a{color:var(--zy-accent-deep,#B45309);font-weight:700;text-decoration:none;border-bottom:1px dashed currentColor;}
+    .zf-sub code,.zf-step code{padding:1px 6px;border-radius:6px;background:var(--zy-panel-active,rgba(217,119,6,.13));font-size:.92em;}
+    .zf-meta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:2px;}
+    .zf-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;font-size:.8rem;font-weight:600;color:var(--zy-ink-head,#78350F);background:var(--zy-card-bg,rgba(255,255,255,.6));border:1px solid var(--zy-card-border,rgba(255,255,255,.72));box-shadow:0 4px 14px rgba(120,53,15,.06);}
+    .zf-pill b{color:var(--zy-accent-deep,#B45309);}
+    .zf-section{display:flex;flex-direction:column;gap:22px;}
+    .zf-sec-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+    .zf-sec-title{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:800;color:var(--zy-ink-head,#78350F);}
+    .zf-sec-title::before{content:"";width:4px;height:20px;border-radius:3px;background:linear-gradient(180deg,var(--zy-accent-2,#F59E0B),var(--zy-accent-deep,#B45309));}
+    .zf-sec-hint{font-size:.84rem;color:var(--zy-ink-soft,#92400E);opacity:.8;}
+    .zf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(276px,1fr));gap:18px;}
+    .zf-card{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:20px;background:var(--zy-card-bg,rgba(255,255,255,.6));border:1px solid var(--zy-card-border,rgba(255,255,255,.72));box-shadow:0 10px 26px rgba(120,53,15,.1);overflow:hidden;text-decoration:none;color:inherit;transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease,border-color .4s ease,background .4s ease;animation:zfIn .6s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*70ms);}
+    .zf-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.5) 47%,transparent 62%);transform:translateX(-130%);transition:transform .9s ease;pointer-events:none;}
+    .zf-card:hover,.zf-card:focus-visible{transform:translateY(-7px);border-color:var(--zy-panel-active-border,rgba(217,119,6,.38));box-shadow:0 22px 46px var(--zy-glow,rgba(217,119,6,.28));outline:none;}
+    .zf-card:hover::after{transform:translateX(130%);}
+    .zf-icon{width:54px;height:54px;flex:0 0 auto;border-radius:16px;display:grid;place-items:center;overflow:hidden;color:#fff;background:linear-gradient(135deg,var(--zy-accent-2,#F59E0B),var(--zy-accent-deep,#B45309));box-shadow:0 10px 20px var(--zy-glow,rgba(217,119,6,.3));transition:transform .5s cubic-bezier(.34,1.56,.64,1);}
+    .zf-icon img{width:100%;height:100%;object-fit:cover;display:block;font-size:0;line-height:0;}
+    .zf-icon svg{width:26px;height:26px;}
+    .zf-card:hover .zf-icon{transform:translateY(-2px) rotate(-6deg) scale(1.06);}
+    .zf-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    .zf-name{margin:0;font-size:1.1rem;font-weight:800;color:var(--zy-ink-head,#78350F);}
+    .zf-tag{font-size:.68rem;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;color:var(--zy-accent-deep,#B45309);background:var(--zy-panel-active,rgba(217,119,6,.13));border:1px solid var(--zy-panel-active-border,rgba(217,119,6,.32));}
+    .zf-desc{margin:0;font-size:.9rem;line-height:1.78;color:var(--zy-ink-soft,#92400E);}
+    .zf-inline-link{color:var(--zy-accent-deep,#B45309);font-weight:700;text-decoration:none;border-bottom:1px dashed currentColor;}
+    .zf-inline-link:hover{color:var(--zy-accent,#D97706);}
+    a.zf-cta{text-decoration:none;}
+    .zf-cta{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-size:.87rem;font-weight:800;color:var(--zy-accent-deep,#B45309);}
+    .zf-cta svg{width:15px;height:15px;transition:transform .4s ease;}
+    .zf-card:hover .zf-cta svg{transform:translateX(5px);}
+    .zf-card--cta{background:linear-gradient(140deg,var(--zy-accent-2,#F59E0B),var(--zy-accent-deep,#B45309));border-color:transparent;box-shadow:0 16px 34px var(--zy-glow,rgba(217,119,6,.3));}
+    .zf-card--cta .zf-name,.zf-card--cta .zf-desc,.zf-card--cta .zf-cta{color:#fff;}
+    .zf-card--cta .zf-icon{background:rgba(255,255,255,.22);box-shadow:none;}
+    @media (min-width:980px){.zf-card--cta{grid-column:span 2;flex-direction:row;align-items:center;gap:22px;padding:26px 28px;}.zf-card--cta .zf-cta-main{flex:1;display:flex;flex-direction:column;gap:8px;}.zf-card--cta .zf-cta{margin-top:0;padding:10px 18px;border-radius:999px;white-space:nowrap;background:rgba(255,255,255,.2);}}
+    .zf-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+    .zf-step{position:relative;padding:24px 22px;border-radius:18px;background:var(--zy-card-bg,rgba(255,255,255,.6));border:1px solid var(--zy-card-border,rgba(255,255,255,.72));box-shadow:0 8px 22px rgba(120,53,15,.08);}
+    .zf-num{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:.95rem;color:#fff;background:linear-gradient(135deg,var(--zy-accent-2,#F59E0B),var(--zy-accent-deep,#B45309));box-shadow:0 8px 16px var(--zy-glow,rgba(217,119,6,.28));margin-bottom:12px;}
+    .zf-step h4{margin:0 0 6px;font-size:1rem;font-weight:800;color:var(--zy-ink-head,#78350F);}
+    .zf-step p{margin:0;font-size:.87rem;line-height:1.75;color:var(--zy-ink-soft,#92400E);}
+    .copyright a{color:var(--zy-footer-text,#FCD34D);text-decoration:none;border-bottom:1px dashed rgba(252,211,77,.45);transition:color .25s ease,border-color .25s ease;}
+    .copyright a:hover{color:#fff;border-bottom-color:#fff;}
+    .copyright p{margin:8px 0;font-size:.9rem;color:var(--zy-footer-text,#FDE68A);opacity:.9;}
+    @keyframes zfIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @media (max-width:720px){
+      .zf-wrap{padding:96px 14px 48px;gap:44px;}
+      .zf-grid,.zf-steps{grid-template-columns:1fr;}
+      .zf-sub{font-size:.96rem;}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .zf-card,.zf-icon,.zf-card::after,.zf-cta svg{animation:none!important;transition:none!important;}
+    }
+    /* 商标注册证：点击放大 */
+    .zf-cert{display:block;margin:0 auto 20px;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;line-height:0;transition:transform .35s ease;}
+    .zf-cert img{width:200px;height:auto;display:block;border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.28);}
+    .zf-cert:hover{transform:translateY(-3px) scale(1.02);}
+    .zf-cert:focus-visible{outline:3px solid var(--zy-footer-head,#FEF3C7);outline-offset:6px;}
+    .zf-lightbox{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;padding:6vh 4vw;background:rgba(12,8,4,.84);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+    .zf-lightbox.open{display:flex;animation:zfLbIn .26s ease both;}
+    .zf-lb-inner{display:flex;flex-direction:column;align-items:center;gap:16px;max-height:100%;}
+    .zf-lb-tip{margin:0;font-size:.86rem;letter-spacing:.02em;color:rgba(255,255,255,.82);text-shadow:0 1px 6px rgba(0,0,0,.5);}
+    .zf-lightbox img{max-width:min(920px,92vw);max-height:80vh;width:auto;height:auto;border-radius:16px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.55);}
+    .zf-lb-close{position:absolute;top:22px;right:24px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .25s ease,transform .25s ease;}
+    .zf-lb-close:hover{background:rgba(255,255,255,.26);transform:rotate(90deg);}
+    .zf-lb-close svg{width:20px;height:20px;}
+    @keyframes zfLbIn{from{opacity:0}to{opacity:1}}
+    body.zf-lb-lock{overflow:hidden;}
     /* ===== ZYY SKIN START ===== */
 /* ===== ZYY SKIN START ===== */
 /* 主题令牌（仅用于本站新增组件与换色层，不影响页面原有变量） */
@@ -1103,105 +1175,120 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
         </div>
     </nav>
 
-    <div class="overlay">
-        <div class="container">
-            <div class="page-header">
-                <h1>Zyy托管，更简单的个人静态网站托管</h1>
-                <h1>免费托管-无限可能</h1>
-                <p>你将免费注册一个类似于“https://zyy.undz.cn/yourname/”的网站</p>
-            </div>
-            <div class="directory-grid">
-                <p class="web">ZyyWebHosting 是一款面向个人的免费静态网站托管服务，
-                旨在降低个人建站的技术门槛，让用户无需关注服务器配置与运维细节，即可拥有专属的公开访问地址。</p>
-                <div class="directory-card">
-                    <div class="card-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 448 512"><path fill="currentColor" d="M0 64C0 28.7 28.7 0 64 0H224V128c0 17.7 14.3 32 32 32H384V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V64zm384 64H256V0L384 128z"></path></svg>
-                    </div>
-                    <div class="card-content">
-                        <h3>如果你也要托管你的个人静态网站</h3>
-                        <div class="card-links">
-                            <a href="/profile/">请联系作者</a>
-                        </div>
-                    </div>
+        <div class="overlay">
+        <div class="zf-wrap">
+            <header class="zf-hero">
+                <span class="zf-eyebrow">Web Hosting</span>
+                <h1 class="zf-title">Zyy 托管，更简单的个人静态网站托管</h1>
+                <p class="zf-sub">免费注册一个像 <code>https://zyy.undz.cn/yourname/</code> 这样的专属地址。ZyyWebHosting 面向个人，省去服务器配置与运维，上传文件就能上线。</p>
+                <div class="zf-meta">
+                    <span class="zf-pill"><b>完全免费</b></span>
+                    <span class="zf-pill">无广告</span>
+                    <span class="zf-pill">99.9% 在线</span>
+                    <span class="zf-pill">免费托管 · 无限可能</span>
                 </div>
+            </header>
 
-                <div class="directory-card">
-                    <div class="card-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="1.13em" height="1em" viewBox="0 0 576 512"><path fill="currentColor" d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64zM337 209L209 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L303 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"></path></svg>
-                    </div>
-                    <div class="card-content">
-                        <h3>完全免费</h3>
-                        <div class="card-links">
-                            <p>无需信用卡，也无需隐藏费用。只是免费托管。</p>
-                        </div>
-                    </div>
+            <section class="zf-section">
+                <div class="zf-sec-head">
+                    <div class="zf-sec-title">托管特性</div>
+                    <div class="zf-sec-hint">只做静态托管，不掺杂别的</div>
                 </div>
+                <div class="zf-grid">
+                    <div class="zf-card" style="--i:0">
+                        <span class="zf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.6"/></svg></span>
+                        <div class="zf-title-row"><h3 class="zf-name">完全免费</h3><span class="zf-tag">0 元</span></div>
+                        <p class="zf-desc">无需信用卡，也无需隐藏费用，只是免费托管。</p>
+                    </div>
 
-                <div class="directory-card">
-                    <div class="card-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="1.13em" height="1em" viewBox="0 0 576 512"><path fill="currentColor" d="M290.7 57.4L57.4 290.7c-25 25-25 65.5 0 90.5l80 80c12 12 28.3 18.7 45.3 18.7H288h9.4H512c17.7 0 32-14.3 32-32s-14.3-32-32-32H387.9L518.6 285.3c25-25 25-65.5 0-90.5L381.3 57.4c-25-25-65.5-25-90.5 0zM297.4 416H288l-105.4 0-80-80L227.3 211.3 364.7 348.7 297.4 416z"></path></svg>
+                    <div class="zf-card" style="--i:1">
+                        <span class="zf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span>
+                        <div class="zf-title-row"><h3 class="zf-name">你的网站上没有广告</h3></div>
+                        <p class="zf-desc">你的网站就是你自己的，我们绝不会在上面投放广告。</p>
                     </div>
-                    <div class="card-content">
-                        <h3>您的网站上没有广告</h3>
-                        <div class="card-links">
-                            <p>你的网站就是你自己的。我们绝不会在上面投放广告。</p>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="directory-card">
-                    <div class="card-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="1.13em" height="1em" viewBox="0 0 400 600"><path fill="currentColor" d="M0 64C0 46.3 14.3 32 32 32c229.8 0 416 186.2 416 416c0 17.7-14.3 32-32 32s-32-14.3-32-32C384 253.6 226.4 96 32 96C14.3 96 0 81.7 0 64zM0 416a64 64 0 1 1 128 0A64 64 0 1 1 0 416zM32 160c159.1 0 288 128.9 288 288c0 17.7-14.3 32-32 32s-32-14.3-32-32c0-123.7-100.3-224-224-224c-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path></svg>
+                    <div class="zf-card" style="--i:2">
+                        <span class="zf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9z"/></svg></span>
+                        <div class="zf-title-row"><h3 class="zf-name">无需 VPN</h3></div>
+                        <p class="zf-desc">GitHub Pages 打不开？你只需上传文件，部署交给我们。</p>
                     </div>
-                    <div class="card-content">
-                        <h3>无需VPN</h3>
-                        <div class="card-links">
-                            <p>Github打不开？你只需上传文件，我们来为你部署。</p>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="directory-card">
-                    <div class="card-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="1.13em" height="1em" viewBox="0 0 576 512"><path fill="currentColor" d="M308.5 135.3c7.1-6.3 9.9-16.2 6.2-25c-2.3-5.3-4.8-10.5-7.6-15.5L304 89.4c-3-5-6.3-9.9-9.8-14.6c-5.7-7.6-15.7-10.1-24.7-7.1l-28.2 9.3c-10.7-8.8-23-16-36.2-20.9L199 27.1c-1.9-9.3-9.1-16.7-18.5-17.8C173.9 8.4 167.2 8 160.4 8h-.7c-6.8 0-13.5 .4-20.1 1.2c-9.4 1.1-16.6 8.6-18.5 17.8L115 56.1c-13.3 5-25.5 12.1-36.2 20.9L50.5 67.8c-9-3-19-.5-24.7 7.1c-3.5 4.7-6.8 9.6-9.9 14.6l-3 5.3c-2.8 5-5.3 10.2-7.6 15.6c-3.7 8.7-.9 18.6 6.2 25l22.2 19.8C32.6 161.9 32 168.9 32 176s.6 14.1 1.7 20.9L11.5 216.7c-7.1 6.3-9.9 16.2-6.2 25c2.3 5.3 4.8 10.5 7.6 15.6l3 5.2c3 5.1 6.3 9.9 9.9 14.6c5.7 7.6 15.7 10.1 24.7 7.1l28.2-9.3c10.7 8.8 23 16 36.2 20.9l6.1 29.1c1.9 9.3 9.1 16.7 18.5 17.8c6.7 .8 13.5 1.2 20.4 1.2s13.7-.4 20.4-1.2c9.4-1.1 16.6-8.6 18.5-17.8l6.1-29.1c13.3-5 25.5-12.1 36.2-20.9l28.2 9.3c9 3 19 .5 24.7-7.1c3.5-4.7 6.8-9.5 9.8-14.6l3.1-5.4c2.8-5 5.3-10.2 7.6-15.5c3.7-8.7 .9-18.6-6.2-25l-22.2-19.8c1.1-6.8 1.7-13.8 1.7-20.9s-.6-14.1-1.7-20.9l22.2-19.8zM112 176a48 48 0 1 1 96 0 48 48 0 1 1 -96 0zM504.7 500.5c6.3 7.1 16.2 9.9 25 6.2c5.3-2.3 10.5-4.8 15.5-7.6l5.4-3.1c5-3 9.9-6.3 14.6-9.8c7.6-5.7 10.1-15.7 7.1-24.7l-9.3-28.2c8.8-10.7 16-23 20.9-36.2l29.1-6.1c9.3-1.9 16.7-9.1 17.8-18.5c.8-6.7 1.2-13.5 1.2-20.4s-.4-13.7-1.2-20.4c-1.1-9.4-8.6-16.6-17.8-18.5L583.9 307c-5-13.3-12.1-25.5-20.9-36.2l9.3-28.2c3-9 .5-19-7.1-24.7c-4.7-3.5-9.6-6.8-14.6-9.9l-5.3-3c-5-2.8-10.2-5.3-15.6-7.6c-8.7-3.7-18.6-.9-25 6.2l-19.8 22.2c-6.8-1.1-13.8-1.7-20.9-1.7s-14.1 .6-20.9 1.7l-19.8-22.2c-6.3-7.1-16.2-9.9-25-6.2c-5.3 2.3-10.5 4.8-15.6 7.6l-5.2 3c-5.1 3-9.9 6.3-14.6 9.9c-7.6 5.7-10.1 15.7-7.1 24.7l9.3 28.2c-8.8 10.7-16 23-20.9 36.2L315.1 313c-9.3 1.9-16.7 9.1-17.8 18.5c-.8 6.7-1.2 13.5-1.2 20.4s.4 13.7 1.2 20.4c1.1 9.4 8.6 16.6 17.8 18.5l29.1 6.1c5 13.3 12.1 25.5 20.9 36.2l-9.3 28.2c-3 9-.5 19 7.1 24.7c4.7 3.5 9.5 6.8 14.6 9.8l5.4 3.1c5 2.8 10.2 5.3 15.5 7.6c8.7 3.7 18.6 .9 25-6.2l19.8-22.2c6.8 1.1 13.8 1.7 20.9 1.7s14.1-.6 20.9-1.7l19.8 22.2zM464 304a48 48 0 1 1 0 96 48 48 0 1 1 0-96z"></path></svg>
+                    <div class="zf-card" style="--i:3">
+                        <span class="zf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.4V12l3.2 2"/></svg></span>
+                        <div class="zf-title-row"><h3 class="zf-name">99.9% 正常运行时间</h3></div>
+                        <p class="zf-desc">站点全天候开放，随时都能访问。</p>
                     </div>
-                    <div class="card-content">
-                        <h3>99.9%的正常运行时间</h3>
-                        <div class="card-links">
-                            <p>99.9%的运行率让你的网站全天候开放。</p>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="directory-card">
-                    <div class="card-icon">
-                        <img src="/images/zxos.svg" alt="ZXOS图标">
-                    </div>
-                    <div class="card-content">
-                        <h3>下载ZX Leaf OS</h3>
-                        <div class="card-links">
-                            <a href="/zxos/">主页+./zxos/</a>
+                    <a class="zf-card zf-card--cta" href="/profile/" style="--i:4">
+                        <span class="zf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>
+                        <div class="zf-cta-main">
+                            <h3 class="zf-name">托管你的个人静态网站</h3>
+                            <p class="zf-desc">把资料发过来，剩下的交给我们，联系作者即可开通。</p>
                         </div>
-                    </div>
+                        <span class="zf-cta">联系作者 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                    </a>
                 </div>
+            </section>
 
-                <div class="directory-card">
-                    <div class="card-icon">
-                        <img src="/Windows7UI/Windows7UI.png" alt="Windows7UI图标">
+            <section class="zf-section">
+                <div class="zf-sec-head">
+                    <div class="zf-sec-title">三步上线</div>
+                    <div class="zf-sec-hint">不用懂运维</div>
+                </div>
+                <div class="zf-steps">
+                    <div class="zf-step">
+                        <div class="zf-num">1</div>
+                        <h4>联系作者</h4>
+                        <p>说明要托管的站点，确认想要的地址前缀。</p>
                     </div>
-                    <div class="card-content">
-                        <h3>Windows7UI-PPT下载</h3>
-                        <div class="card-links">
-                            <a href="/Windows7UI/">主页+./Windows7UI/</a>
-                        </div>
+                    <div class="zf-step">
+                        <div class="zf-num">2</div>
+                        <h4>上传文件</h4>
+                        <p>把 HTML、CSS、图片等静态文件打包发来，我们负责部署。</p>
+                    </div>
+                    <div class="zf-step">
+                        <div class="zf-num">3</div>
+                        <h4>拿到专属地址</h4>
+                        <p>开通后即可通过 <code>zyy.undz.cn/yourname/</code> 访问。</p>
                     </div>
                 </div>
-            </div>
+            </section>
+
+            <section class="zf-section">
+                <div class="zf-sec-head">
+                    <div class="zf-sec-title">同站作品</div>
+                    <div class="zf-sec-hint">点击访问</div>
+                </div>
+                <div class="zf-grid">
+                    <a class="zf-card" href="/zxos/" style="--i:0">
+                        <span class="zf-icon"><img src="/images/zxos.svg" alt="ZX Leaf OS 图标"></span>
+                        <div class="zf-title-row"><h3 class="zf-name">下载 ZX Leaf OS</h3><span class="zf-tag">系统</span></div>
+                        <p class="zf-desc">另一个轻量系统项目，装进浏览器就能跑。</p>
+                        <span class="zf-cta">前往下载 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                    </a>
+
+                    <a class="zf-card" href="/Windows7UI/" style="--i:1">
+                        <span class="zf-icon"><img src="/Windows7UI/Windows7UI.png" alt="Windows7UI 图标"></span>
+                        <div class="zf-title-row"><h3 class="zf-name">Windows7UI-PPT 下载</h3><span class="zf-tag">设计稿</span></div>
+                        <p class="zf-desc">Windows 7 界面风格的演示文稿素材，可直接取用。</p>
+                        <span class="zf-cta">前往下载 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                    </a>
+
+                    <div class="zf-card" style="--i:2">
+                        <span class="zf-icon"><img src="cmd-mc-avatar.jpg" onerror="this.onerror=null;this.src='https://i1.hdslb.com/bfs/face/7a2a7411ff5efced0cc6736f47fb36d9f7ceb8f9.jpg'" alt="用CMD玩MC 的 官网图标"></span>
+                        <div class="zf-title-row"><h3 class="zf-name">用CMD玩MC 的 官网</h3><span class="zf-tag">个人</span></div>
+                        <p class="zf-desc">B站用户“<a class="zf-inline-link" href="https://space.bilibili.com/3546680767023239" target="_blank" rel="noopener noreferrer">用CMD玩MC</a>”的官网。</p>
+                        <a class="zf-cta" href="/cmd-play-mc/">前往查看 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                    </div>
+                </div>
+            </section>
         </div>
     </div>
     <footer>
         <div class="copyright">
-            <img src="images/shangbiao.png" alt="垚懿商标注册证" style="width: 200px; height: auto; margin-bottom: 20px;">
+            <button type="button" class="zf-cert" aria-label="放大查看垚懿商标注册证">
+                <img src="images/shangbiao.png" alt="垚懿商标注册证">
+            </button>
             <br>
             <a href="https://icp.gov.moe/?keyword=20260885" target="_blank">萌ICP备20260885号</a>
             <p>您当前访问的域名是：<span class="show-hostname"></span></p>
@@ -1678,6 +1765,44 @@ function closeModal() {
 
 /* ===== ZYY SKIN JS END ===== */
 
+</script>
+<div class="zf-lightbox" id="zfCertLightbox" role="dialog" aria-modal="true" aria-label="垚懿商标注册证" aria-hidden="true">
+  <button class="zf-lb-close" type="button" aria-label="关闭">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="zf-lb-inner">
+    <img src="images/shangbiao.png" alt="垚懿商标注册证">
+    <p class="zf-lb-tip">该图片已隐藏了部分信息</p>
+  </div>
+</div>
+<script>
+(function () {
+  var cert = document.querySelector('.zf-cert');
+  var box = document.getElementById('zfCertLightbox');
+  if (!cert || !box) return;
+  var lastFocus = null;
+  function open(e) {
+    if (e) e.preventDefault();
+    lastFocus = document.activeElement;
+    box.classList.add('open');
+    box.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('zf-lb-lock');
+    var b = box.querySelector('.zf-lb-close');
+    if (b) b.focus();
+  }
+  function close() {
+    box.classList.remove('open');
+    box.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('zf-lb-lock');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  cert.addEventListener('click', open);
+  box.addEventListener('click', function (e) { if (e.target === box) close(); });
+  box.querySelector('.zf-lb-close').addEventListener('click', close);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && box.classList.contains('open')) close();
+  });
+})();
 </script>
 </body>
 </html>
