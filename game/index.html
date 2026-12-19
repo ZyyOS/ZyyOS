@@ -377,6 +377,57 @@
     @media (prefers-reduced-motion: reduce){
       .zf-card,.zf-icon,.zf-card::after,.zf-cta svg{animation:none!important;transition:none!important;}
     }
+    /* ===== 作者推荐侧栏 ===== */
+    .zf-layout{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:26px;align-items:start;}
+    .zf-layout .zf-section{min-width:0;}
+    .zf-layout .zf-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));}
+    .zf-side{position:sticky;top:96px;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:22px;
+      background:var(--zy-card-bg,rgba(255,255,255,.6));border:1px solid var(--zy-card-border,rgba(255,255,255,.72));
+      box-shadow:0 16px 38px rgba(120,53,15,.12);overflow:hidden;animation:zfIn .6s cubic-bezier(.22,1,.36,1) .12s both;}
+    .zf-side::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;
+      background:linear-gradient(90deg,var(--zy-accent-2,#F59E0B),var(--zy-accent-deep,#B45309));opacity:.9;}
+    .zf-side-head{display:flex;flex-direction:column;gap:6px;padding-top:4px;}
+    .zf-side-eyebrow{font-size:.66rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--zy-accent-deep,#B45309);opacity:.9;}
+    .zf-side-title{display:flex;align-items:center;gap:9px;margin:0;font-size:1.12rem;font-weight:800;color:var(--zy-ink-head,#78350F);}
+    .zf-side-title::before{content:"";width:4px;height:16px;border-radius:3px;
+      background:linear-gradient(180deg,var(--zy-accent-2,#F59E0B),var(--zy-accent-deep,#B45309));}
+    .zf-side-note{margin:0;font-size:.79rem;line-height:1.65;color:var(--zy-ink-soft,#92400E);opacity:.85;}
+    .zf-pick{position:relative;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;
+      text-decoration:none;color:inherit;overflow:hidden;
+      background:radial-gradient(125% 105% at 12% 0%,var(--zy-glow,rgba(245,158,11,.22)),transparent 66%),var(--zy-card-bg,rgba(255,255,255,.6));
+      border:1px solid var(--zy-panel-active-border,rgba(217,119,6,.34));
+      transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease,border-color .4s ease;}
+    .zf-pick:hover,.zf-pick:focus-visible{transform:translateY(-4px);outline:none;
+      box-shadow:0 18px 34px var(--zy-glow,rgba(217,119,6,.26));border-color:var(--zy-accent-2,#F59E0B);}
+    .zf-pick-badge{position:absolute;top:12px;right:12px;padding:4px 9px;border-radius:999px;font-size:.66rem;
+      font-weight:800;letter-spacing:.08em;color:#fff;
+      background:linear-gradient(135deg,var(--zy-accent-2,#F59E0B),var(--zy-accent-deep,#B45309));
+      box-shadow:0 6px 14px var(--zy-glow,rgba(217,119,6,.3)),0 0 0 2px rgba(255,255,255,.32);}
+    .zf-pick-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:#fff;
+      background:linear-gradient(135deg,var(--zy-accent-2,#F59E0B),var(--zy-accent-deep,#B45309));
+      box-shadow:0 8px 16px var(--zy-glow,rgba(217,119,6,.28));transition:transform .45s ease;}
+    .zf-pick:hover .zf-pick-icon{transform:rotate(-6deg) scale(1.06);}
+    .zf-pick-icon svg{width:22px;height:22px;}
+    .zf-pick-name{margin:0;font-size:1rem;font-weight:800;color:var(--zy-ink-head,#78350F);}
+    .zf-pick-desc{margin:0;font-size:.83rem;line-height:1.65;color:var(--zy-ink-soft,#92400E);}
+    .zf-side-more{display:flex;flex-direction:column;gap:2px;padding-top:10px;
+      border-top:1px dashed var(--zy-panel-active-border,rgba(217,119,6,.3));}
+    .zf-side-more-title{padding:4px 4px 8px;font-size:.68rem;font-weight:800;letter-spacing:.14em;
+      text-transform:uppercase;color:var(--zy-ink-soft,#92400E);opacity:.72;}
+    .zf-side-more a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 6px;
+      border-radius:10px;font-size:.85rem;font-weight:600;color:var(--zy-ink-head,#78350F);
+      text-decoration:none;transition:background .3s ease,transform .3s ease;}
+    .zf-side-more a span{font-size:.71rem;font-weight:600;color:var(--zy-ink-soft,#92400E);opacity:.7;}
+    .zf-side-more a:hover,.zf-side-more a:focus-visible{background:var(--zy-glow,rgba(245,158,11,.14));
+      transform:translateX(3px);outline:none;}
+    @media (max-width:1024px){
+      .zf-layout{grid-template-columns:1fr;gap:32px;}
+      .zf-side{position:static;}
+    }
+    @media (max-width:760px){
+      .zf-layout .zf-grid{grid-template-columns:1fr;}
+      .zf-side{padding:18px;}
+    }
     /* ===== ZYY SKIN START ===== */
 /* ===== ZYY SKIN START ===== */
 /* 主题令牌（仅用于本站新增组件与换色层，不影响页面原有变量） */
@@ -1164,13 +1215,14 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
                 <h1 class="zf-title">Zyy 游戏中心</h1>
                 <p class="zf-sub">这里收录了运行在网页里的小游戏，全部免安装、点开即玩。作品由 <a href="/profile/">ZYY-Office</a> 贡献，玩法与画面会持续更新。</p>
                 <div class="zf-meta">
-                    <span class="zf-pill"><b>3</b> 款游戏</span>
+                    <span class="zf-pill"><b>4</b> 款游戏</span>
                     <span class="zf-pill">免安装</span>
                     <span class="zf-pill">点开即玩</span>
                     <span class="zf-pill">持续更新</span>
                 </div>
             </header>
 
+            <div class="zf-layout">
             <section class="zf-section">
                 <div class="zf-sec-head">
                     <div class="zf-sec-title">全部游戏</div>
@@ -1203,8 +1255,44 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
                         <p class="zf-desc">超级好玩的射击小游戏，一人一枪，杀穿无尽尸潮。</p>
                         <span class="zf-cta">开始游戏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
                     </a>
+
+                    <a class="zf-card" href="/Pixel-Gunfight/" style="--i:3">
+                        <span class="zf-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 2.6 21 7.4v9.2L12 21.4 3 16.6V7.4z"/>
+                                <path d="M3.4 7.5 12 12l8.6-4.5M12 12v9.1"/>
+                            </svg>
+                        </span>
+                        <div class="zf-title-row"><h3 class="zf-name">3D 像素枪战</h3><span class="zf-tag">3D · 射击</span></div>
+                        <p class="zf-desc">立体像素画面下的第一人称枪战，边走位边压枪，十七图各具特色，四百种玩法，在像素世界里突突到底。</p>
+                        <span class="zf-cta">开始游戏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                    </a>
                 </div>
             </section>
+
+            <aside class="zf-side" aria-label="作者推荐">
+                <div class="zf-side-head">
+                    <span class="zf-side-eyebrow">Editor's Pick</span>
+                    <h2 class="zf-side-title">作者推荐</h2>
+                    <p class="zf-side-note">四款里如果只点一个，作者最想你玩这个。</p>
+                </div>
+
+                <a class="zf-pick" href="/Pixel-Gunfight/">
+                    <span class="zf-pick-badge">推荐</span>
+                    <span class="zf-pick-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6 21 7.4v9.2L12 21.4 3 16.6V7.4z"/><path d="M3.4 7.5 12 12l8.6-4.5M12 12v9.1"/></svg></span>
+                    <h3 class="zf-pick-name">3D 像素枪战</h3>
+                    <p class="zf-pick-desc">立体像素的第一人称枪战，走位、压枪、清怪，一局就上头。</p>
+                    <span class="zf-cta">立即开玩 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                </a>
+
+                <div class="zf-side-more">
+                    <div class="zf-side-more-title">也许你会喜欢</div>
+                    <a href="/mc2d/">我的世界 2D 版<span>沙盒</span></a>
+                    <a href="/minesweeper/">扫雷小游戏<span>经典</span></a>
+                    <a href="/2D-Gunfight/">2D 枪战<span>射击</span></a>
+                </div>
+            </aside>
+            </div>
         </div>
     </div>
     <footer>
