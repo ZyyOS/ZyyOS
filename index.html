@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-ui="classic">
+<html lang="zh-CN" data-ui="modern">
 <head>
   <link rel="icon" href="/favicon.png" sizes="any">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -1486,6 +1486,90 @@
     @media print {
       .aurora, .fx-canvas, .cursor-glow, .to-top, .theme-dock, .scroll-progress { display: none !important; }
     }
+    /* ===== 顶部快捷消息栏 ===== */
+    .msg-stack { display: flex; flex-direction: column; gap: 12px; margin: 0 0 24px; }
+    .msg-stack > .announce { margin: 0; }
+
+    .quicknews {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px 12px 20px;
+      margin: 0;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px var(--h1-halo);
+      font-size: 15px;
+      color: var(--ink-head) !important;
+      text-decoration: none;
+      overflow: hidden;
+      animation: announceIn .6s cubic-bezier(.2,.7,.3,1) both;
+      transition: var(--transition);
+    }
+    .quicknews::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent-deep));
+    }
+    .quicknews::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 34%, rgba(255,255,255,.46) 50%, transparent 66%);
+      transform: translateX(-125%);
+      transition: transform .9s ease;
+      pointer-events: none;
+    }
+    .quicknews:hover, .quicknews:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--accent-2);
+      box-shadow: 0 16px 34px var(--glow);
+      outline: none;
+    }
+    .quicknews:hover::after { transform: translateX(125%); }
+    .qn-icon {
+      width: 30px; height: 30px;
+      flex: 0 0 auto;
+      display: grid; place-items: center;
+      border-radius: 10px;
+      color: var(--accent-on);
+      background: linear-gradient(135deg, var(--accent-2), var(--accent-deep));
+      box-shadow: 0 4px 12px var(--glow);
+      animation: qnPulse 2.6s ease-in-out infinite;
+    }
+    .qn-icon svg { width: 17px; height: 17px; display: block; }
+    .qn-text { flex: 1 1 auto; min-width: 0; font-weight: 800; letter-spacing: .3px; }
+    .qn-go {
+      flex: 0 0 auto;
+      width: 28px; height: 28px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, .38);
+      color: var(--ink-head);
+      transition: var(--transition);
+    }
+    .qn-go svg { width: 14px; height: 14px; display: block; transition: transform .35s ease; }
+    .quicknews:hover .qn-go { background: var(--accent); color: var(--accent-on); border-color: transparent; }
+    .quicknews:hover .qn-go svg { transform: translateX(2px); }
+    :root[data-theme="dark"] .qn-go { background: rgba(255, 255, 255, .12); }
+    @keyframes qnPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09); }
+    }
+    @media (max-width: 520px) {
+      .quicknews { padding: 10px 12px 10px 16px; gap: 10px; font-size: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .quicknews, .qn-icon, .quicknews::after, .qn-go svg { animation: none !important; transition: none !important; }
+    }
+
       /* ===== 开源公告条 ===== */
     .announce {
       position: relative;
@@ -1968,6 +2052,48 @@ html[data-ui="modern"] .directory-grid { max-width: 900px; gap: 30px; }
   .cta-row { flex-direction: column; align-items: stretch; }
   .btn, .btn-ghost { width: 100%; }
 }
+    /* ===== 视频区「点我关闭」（仅这次浏览有效，不写入本机记忆） ===== */
+    .media-container h2 { flex-wrap: wrap; }
+    .media-container h2 .media-close {
+      margin-left: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      line-height: 1.2;
+      white-space: nowrap;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, .42);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .media-container h2 .media-close::before {
+      content: "\00d7";
+      font-size: 14px;
+      line-height: 1;
+      opacity: .85;
+    }
+    .media-container h2 .media-close:hover,
+    .media-container h2 .media-close:focus-visible {
+      color: var(--accent-on);
+      background: var(--accent);
+      border-color: transparent;
+      outline: none;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px var(--glow);
+    }
+    :root[data-theme="dark"] .media-container h2 .media-close { background: rgba(255, 255, 255, .12); }
+    @media (max-width: 520px) {
+      .media-container h2 .media-close { margin-left: 4px; font-size: 11.5px; padding: 4px 11px; }
+    }
+
 /* ===== 界面风格双轨：经典版 / 升级版 ===== */
 .ui-modern, .ui-classic { display: contents; }
 html[data-ui="classic"] .ui-modern { display: none !important; }
@@ -1981,10 +2107,9 @@ html[data-ui="classic"] .ui-classic [data-reveal] {
 html[data-ui="classic"] .ui-classic #downloadCardLegacy { display: none; }
 </style>
 <script>
-  /* 首屏过渡：24 小时内只播一次；减少动效偏好下不播 */
   try {
     var __pref = JSON.parse(localStorage.getItem('zyy-appearance-v1') || '{}') || {};
-    var __modern = !!__pref.ui;
+    var __modern = (typeof __pref.ui === 'boolean') ? __pref.ui : true;
     document.documentElement.setAttribute('data-ui', __modern ? 'modern' : 'classic');
     if (__modern && !localStorage.getItem('zyy-intro-seen') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.add('zyy-intro-on');
@@ -2109,6 +2234,37 @@ html[data-ui="classic"] .ui-classic #downloadCardLegacy { display: none; }
 
   <div class="overlay">
     <div class="container">
+            <div class="msg-stack">
+            <a class="quicknews" href="/about/zh-cn.html#系统简介">
+        <span class="qn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 10v4a1 1 0 0 0 1 1h3l5 4V5L8 9H5a1 1 0 0 0-1 1z"/>
+            <path d="M17 9.5a3.5 3.5 0 0 1 0 5"/>
+            <path d="M19.5 7a7 7 0 0 1 0 10"/>
+          </svg>
+        </span>
+        <span class="qn-text">快捷了解Zyy Maple Leaf OS！请点我！</span>
+        <span class="qn-go" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+            
+
+            <a class="quicknews" href="/game/">
+        <span class="qn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.4" y="7.6" width="19.2" height="9.4" rx="4.7"/>
+            <path d="M7.6 12.3h3.2M9.2 10.7v3.2"/>
+            <circle cx="15.4" cy="11.4" r="1.05"/>
+            <circle cx="17.9" cy="13.6" r="1.05"/>
+          </svg>
+        </span>
+        <span class="qn-text">作者的新项目，快来尝鲜！</span>
+        <span class="qn-go" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
             <div class="announce" id="announce" role="status" aria-live="polite">
         <span class="announce-badge">已开源</span>
         <span class="announce-text"><strong>Zyy Maple Leaf OS 正式开源</strong>：v1.2 预发布版（26N16-pre-1）已发布，源码将于 11 月 30 日上线官网。</span>
@@ -2117,6 +2273,7 @@ html[data-ui="classic"] .ui-classic #downloadCardLegacy { display: none; }
           <a class="announce-link primary" href="/download/v1.2/">下载开源版本</a>
         </span>
         <button class="announce-close" id="announceClose" type="button" aria-label="关闭公告">&times;</button>
+      </div>
       </div>
       <div class="ui-modern">
             <div class="hero-section">
@@ -2153,7 +2310,7 @@ html[data-ui="classic"] .ui-classic #downloadCardLegacy { display: none; }
           <div class="image-container sheen" data-reveal>
               <a href="./images/"><img src="./images/system-preview.png" alt="Zyy Maple Leaf OS 界面预览"></a>
           </div>
-          <h2>视频</h2>
+          <h2>视频（视频过于古老，仅供参考）<button class="media-close" type="button" data-video-close>点我关闭</button></h2>
                     <div class="video-wrapper" data-reveal>
                         <iframe src="//player.bilibili.com/player.html?isOutside=true&aid=116068035069706&bvid=BV1BwZLBJETL&cid=36056989821&p=1" allowfullscreen="true"></iframe>
                     </div>
@@ -2186,7 +2343,7 @@ html[data-ui="classic"] .ui-classic #downloadCardLegacy { display: none; }
           <div class="image-container sheen" data-reveal>
               <a href="./images/"><img src="./images/system-preview.png" alt="Zyy Maple Leaf OS 界面预览"></a>
           </div>
-          <h2>视频</h2>
+          <h2>视频（视频过于古老，仅供参考）<button class="media-close" type="button" data-video-close>点我关闭</button></h2>
                     <div class="video-wrapper" data-reveal>
                         <iframe src="//player.bilibili.com/player.html?isOutside=true&aid=116068035069706&bvid=BV1BwZLBJETL&cid=36056989821&p=1" allowfullscreen="true"></iframe>
                     </div>
@@ -2630,7 +2787,7 @@ function closeModal() {
 
   var body = document.body;
   var STORAGE_KEY = 'zyy-appearance-v1';
-  var DEFAULTS = { theme: 'amber', bg: true, fx: true, ui: false };
+  var DEFAULTS = { theme: 'amber', bg: true, fx: true, ui: true };
   var THEME_META = { amber: '#D97706', blue: '#2563EB', dark: '#0A1122' };
   var THEME_LABEL = { amber: '琥珀暖阳', blue: '蔚蓝渐变', dark: '暗夜模式' };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3053,6 +3210,7 @@ function closeModal() {
 })();
 </script>
 <script>
+  /* 语言切换：中文 / English（与「关于」页共用同一条记录） */
   (function () {
     var LANG_KEY = 'zyy-lang';
     var chips = document.querySelectorAll('#themePanel .lang-btn');
@@ -3084,6 +3242,28 @@ function closeModal() {
       });
     }
     mark();
+  })();
+</script>
+<script>
+  /* 视频区：点我关闭（只在本次浏览生效，不写 localStorage，刷新即恢复） */
+  (function () {
+    var btns = document.querySelectorAll('[data-video-close]');
+    Array.prototype.forEach.call(btns, function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var head = btn.parentNode;
+        var wrap = head && head.nextElementSibling;
+        if (!wrap || String(wrap.className).indexOf('video-wrapper') === -1) {
+          wrap = head && head.parentNode ? head.parentNode.querySelector('.video-wrapper') : null;
+        }
+        if (head) head.style.display = 'none';
+        if (wrap) {
+          wrap.style.display = 'none';
+          var frame = wrap.querySelector('iframe');
+          if (frame) { try { frame.src = 'about:blank'; } catch (err) {} }
+        }
+      });
+    });
   })();
 </script>
 </body>
