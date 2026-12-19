@@ -926,6 +926,18 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
   .zy-glow-cursor, .zy-canvas { display: none; }
   .btn::after, .nav-btn::after { transition: none; }
 }
+        /* ===== 语言切换（新增） ===== */
+        .zy-langs { display: flex; gap: 8px; }
+        .zy-lang {
+          flex: 1; padding: 9px 8px; border-radius: 12px; border: 1px solid var(--zy-panel-line);
+          background: transparent; color: var(--zy-panel-text); font-family: inherit;
+          font-size: 0.9rem; font-weight: 500; cursor: pointer;
+          transition: background 0.25s ease, border-color 0.25s ease;
+        }
+        .zy-lang:hover { background: var(--zy-panel-hover); }
+        .zy-lang.active { background: var(--zy-panel-active); border-color: var(--zy-panel-active-border); font-weight: 700; }
+        .zy-lang:focus-visible { outline: 2px solid var(--zy-panel-active-border); outline-offset: 2px; }
+
 /* ===== ZYY SKIN END ===== */
 
 /* ===== ZYY SKIN END ===== */
@@ -939,11 +951,8 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
 <div class="zy-dock" id="zyDock">
   <button class="zy-toggle" id="zyToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="zyPanel" aria-label="打开外观设置">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.5 3.3-3.4 3.3h-1.2a2 2 0 0 0-1.6 3.2c.5.7.2 1.8-.7 2.1-.6.2-1.4.1-2.1.1z"/>
-      <circle cx="7.6" cy="10.2" r="1.05" fill="currentColor" stroke="none"/>
-      <circle cx="11" cy="7.2" r="1.05" fill="currentColor" stroke="none"/>
-      <circle cx="15.2" cy="9.2" r="1.05" fill="currentColor" stroke="none"/>
-      <circle cx="16.6" cy="13.1" r="1.05" fill="currentColor" stroke="none"/>
+      <circle cx="12" cy="12" r="3.1"/>
+      <path d="M19.2 14.6a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.66 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9.1a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9.1a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.56 1.03z"/>
     </svg>
     <span class="zy-dot" aria-hidden="true"></span>
   </button>
@@ -996,6 +1005,14 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
       </label>
     </div>
 
+    <div class="zy-sec" id="zyLangSec">
+      <div class="zy-label">语言 / Language</div>
+      <div class="zy-langs" role="radiogroup" aria-label="语言 / Language">
+        <button class="zy-lang active" type="button" role="radio" aria-checked="true" data-lang="zh">中文</button>
+        <button class="zy-lang" type="button" role="radio" aria-checked="false" data-lang="en">English</button>
+      </div>
+    </div>
+
     <div class="zy-foot">设置会自动保存在本机浏览器</div>
   </div>
 </div>
@@ -1033,6 +1050,11 @@ html { scrollbar-color: var(--zy-accent) transparent; scrollbar-width: thin; }
         <p><strong>Zyy Maple Leaf OS（简称 ZyyOS，中文常称“枫叶系统”）</strong>是一个用 Scratch 制作的图形化“伪操作系统”。它并不是真正的硬件操作系统，而是用积木编程搭建出桌面、窗口、文件浏览、系统设置与在线更新等一整套交互，让人在一台普通电脑或浏览器里就能体验“装一个系统”的感觉。</p>
         <p><strong>它的特点：</strong>界面与动画打磨得比较细致；采用模块化设计，可以通过 Mods 扩展新能力；版本以 26N 系列命名（如 26N15、26N16 预发布版 26N16-pre-1），并提供可直接在浏览器中打开的 HTML 体验版，下载解压即可运行。</p>
         <p><strong>开源状态：</strong>项目已于 2026 年 11 月 29 日正式开源，源码、使用说明与配套体验包已在官网和 GitHub 公开，欢迎学习、研究、二次创作（详见 <a href="/opensource/">开源通知</a>）。</p>
+        <p><strong>能做什么：</strong>进入系统后是一整套完整的桌面体验——可拖拽、可最小化的多窗口，开始菜单与任务栏，文件浏览与资源管理器，系统设置（主题、壁纸、动效），以及若干内置小应用；系统自身也支持在线更新。它更像一台“可以玩的操作系统仿真器”，适合演示交互、做界面实验，或者单纯折腾着玩。</p>
+        <p><strong>怎么体验：</strong>不想安装的话，直接打开 <a href="/download/">下载页</a> 里的 HTML 版，在浏览器里就能开机使用；想要更接近本地程序的手感，可以选 Windows 端或 MacOS 端的可执行包，解压后双击运行，不用安装、也不依赖 Scratch 编辑器。</p>
+        <p><strong>版本线：</strong>系统以 26N 系列编号。26N14、26N15 是较早的正式版本；当前推进的是 26N16，其中 26N16-pre-1 即 <a href="/download/v1.2/">v1.2 预发布版</a>，26N16-snapshot-1 至 snapshot-4 是开发过程中的阶段性快照。快照用于提前尝鲜、收集反馈，功能稳定后会并入正式版。</p>
+        <p><strong>扩展与生态：</strong>系统采用模块化结构，功能以模块形式挂载，第三方可以通过 <a href="/mods/">Mods</a> 增加应用、替换主题或改造交互，所以同一套系统能被不同的人改成完全不同的样子。开发与使用说明见 <a href="/document/">文档</a> 和 <a href="//wiki.undz.cn/">Wiki</a>，参与过项目的人员列在 <a href="/contributors/">贡献者</a> 页面。</p>
+        <p><strong>适合谁：</strong>想看看 Scratch 能做到什么程度的同学、需要一套可定制界面来做教学或展示的老师，以及打算拿它二次创作的开发者。遇到问题或有新想法，欢迎通过 <a href="/profile/">联系作者</a> 反馈。</p>
         </div>
         <div id="网站简介">
         <h2><a href="#网站简介"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512a256 256 0 1 0 0-512a256 256 0 1 0 0 512m-40-176h24v-64h-24c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24h-80c-13.3 0-24-10.7-24-24s10.7-24 24-24m40-208a32 32 0 1 1 0 64a32 32 0 1 1 0-64"></path></svg>
@@ -1489,6 +1511,75 @@ function closeModal() {
     resize(); frame();
   }
 })();
+  /* ----- 语言切换：中文 / English ----- */
+  (function () {
+    var LANG_KEY = 'zyy-lang';
+    var EN = /^en/i.test(document.documentElement.lang || '');
+    var panel = document.getElementById('zyPanel');
+    var chips = panel ? panel.querySelectorAll('.zy-lang') : [];
+    if (!chips.length) return;
+    var toastEl = document.getElementById('zyToast');
+    var timer;
+    function toast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(timer);
+      timer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
+    }
+    function saveLang(v) { try { localStorage.setItem(LANG_KEY, v); } catch (e) {} }
+    function pageLang() {
+      if (/en-us/i.test(location.pathname)) return 'en';
+      if (/zh-cn/i.test(location.pathname)) return 'zh';
+      return EN ? 'en' : 'zh';
+    }
+    function langAlt(lang) {
+      var p = location.pathname, tail = location.search + location.hash;
+      var other = lang === 'en' ? 'en-us' : 'zh-cn';
+      if (/en-us/i.test(p)) return lang === 'en' ? null : p.replace(/en-us/i, 'zh-cn') + tail;
+      if (/zh-cn/i.test(p)) return lang === 'zh' ? null : p.replace(/zh-cn/i, 'en-us') + tail;
+      /* 本地扁平命名：about.html -> about.en-us.html */
+      if (/\/about\.html$/i.test(p)) return p.replace(/about\.html$/i, 'about.' + other + '.html') + tail;
+      /* 线上目录：/about/ 或 /about -> /about/en-us.html */
+      if (/\/about\/?$/i.test(p)) return p.replace(/about\/?$/i, 'about/' + other + '.html') + tail;
+      return null;
+    }
+    function mark() {
+      var cur = pageLang();
+      for (var i = 0; i < chips.length; i++) {
+        var on = chips[i].getAttribute('data-lang') === cur;
+        if (on) chips[i].classList.add('active'); else chips[i].classList.remove('active');
+        chips[i].setAttribute('aria-checked', on ? 'true' : 'false');
+      }
+      var labels = panel.querySelectorAll('.zy-label');
+      for (var k = 0; k < labels.length; k++) {
+        if (/语言\s*\/\s*Language/.test(labels[k].textContent)) {
+          labels[k].textContent = EN ? 'Language' : '语言 / Language';
+        }
+      }
+    }
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].addEventListener('click', function () {
+        var lang = this.getAttribute('data-lang');
+        saveLang(lang);
+        mark();
+        var url = langAlt(lang);
+        if (url) { location.href = url; return; }
+        toast(lang === 'en' ? '英文版正在制作中，目前「关于」页可切换' : '已选择中文');
+      });
+    }
+    mark();
+    /* 关于页的中英文链接也记住本次选择 */
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (href.indexOf('/about/') !== 0) return;
+      if (/en-us\.html/i.test(href)) saveLang('en');
+      else if (/zh-cn\.html/i.test(href)) saveLang('zh');
+    }, true);
+  })();
+
 /* ===== ZYY SKIN JS END ===== */
 
 </script>
