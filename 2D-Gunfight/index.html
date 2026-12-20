@@ -811,7 +811,7 @@ canvas#game { display:block; cursor:none; touch-action:none; }
     scopeZoom: 1,
     shocks: [],
     victory: false,
-    dev: { open: false, unlocked: false, pw: '', wave: '', val: '', code: '', field: 0, edit: 'wave', god: false },
+    dev: { open: false, unlocked: false, pw: '', wave: '', val: '', code: '', field: 0, edit: 'wave', god: false, warn: null, tries: 0 },
     raid: false,
     raidChests: [],
     raidBag: [],
@@ -7298,15 +7298,15 @@ canvas#game { display:block; cursor:none; touch-action:none; }
   }
 
   function devLock() {
-    if (S.dev.code !== '1145') {
+    if (!devIs('seal', S.dev.code)) {
       var empty = !S.dev.code;
       S.dev.code = '';
-      floatText(W / 2, H / 2, empty ? '请先在「锁定码」框里输入 1145' : '锁定码无效', '#ff8a8a', 15);
+      floatText(W / 2, H / 2, empty ? '请先输入维护码' : '维护码无效', '#ff8a8a', 15);
       tone(160, 0.12, 'square', 0.05, 120);
       return;
     }
     S.dev.code = '';
-    sealAndGo();
+    devSealPrompt();
   }
 
   // 输错开发者密码：三道警告确认后才跳 403（不写入持久封印，重新打开可继续玩）
@@ -7318,28 +7318,54 @@ canvas#game { display:block; cursor:none; touch-action:none; }
     location.replace(http ? '/403.html' : '403.html');
   }
 
+  // 面板口令不存明文：只保存加盐摘要（FNV-1a），输入后算摘要比对
+  var DEV_HASH = { open: [53, 49, 100, 101, 54, 52, 102, 50], seal: [52, 48, 52, 55, 53, 55, 98, 54] };
+  function devDigest(str) {
+    var x = 2166136261 >>> 0, t = 'k7#' + String(str) + '#q2', i;
+    for (i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; }
+    return (x >>> 0).toString(16);
+  }
+  function devIs(key, str) {
+    var u = DEV_HASH[key], want = '', i;
+    if (!str || !u || !u.length) return false;
+    for (i = 0; i < u.length; i++) want += String.fromCharCode(u[i] ^ 7);
+    return devDigest(str) === want;
+  }
+
+  // 同一会话内允许输错 3 次：前两次只提示，第 3 次提示一屏后立即封禁
+  var DEV_BAN_MSG = ['密码错误，已触发安全保护。', '本页即将跳转 403，之后每次打开都会被拦截。'];
+
   function devWrongWarn() {
-    if (S.__warnBusy) return;
-    S.__warnBusy = true;
-    try {
-      var msgs = [
-        '⚠ 警告 1/3\n\n开发者密码不正确。\n继续操作可能触发安全保护，本页会被重定向到 403 页面。\n\n是否确定继续？',
-        '⚠ 警告 2/3\n\n再确认一次：这不是普通的「密码错误」提示。\n点「确定」后会立刻跳转到 403 页面。\n\n是否确定？',
-        '⚠ 警告 3/3\n\n最后一次确认，确定要跳转 403 吗？\n（当前进度会先保存，重新打开游戏仍可继续游玩）\n\n是否确定？'
-      ];
-      for (var i = 0; i < msgs.length; i++) {
-        if (!window.confirm(msgs[i])) {
-          floatText(W / 2, H / 2, '已取消 · 未跳转', '#8ad9ff', 15);
-          sfx('switch');
-          return;
-        }
-      }
-      go403Once();
-    } catch (eW) {
-      floatText(W / 2, H / 2, '密码错误', '#ff8a8a', 15);
-    } finally {
-      S.__warnBusy = false;
+    var d = S.dev;
+    d.pw = '';
+    d.edit = 'pw';
+    d.tries = (d.tries || 0) + 1;
+    if (d.tries < 3) {
+      d.warn = { mode: 'soft', left: 3 - d.tries, t: 3.2 };
+    } else {
+      d.warn = { mode: 'ban', t: 2.6, done: false };
+      tone(180, 0.18, 'square', 0.06, 120);
     }
+  }
+
+  function devWarnDismiss() {
+    var w = S.dev.warn;
+    if (!w || w.mode === 'ban') return;
+    S.dev.warn = null;
+    sfx('switch');
+  }
+
+  // 封印口令（维护码 / 密码框输入）也先弹确认，不再直接封号
+  function devSealPrompt() {
+    S.dev.warn = { mode: 'seal', t: 0, done: false };
+    tone(200, 0.18, 'square', 0.055, 140);
+  }
+
+  function devSealNow() {
+    if (!S.dev.warn || S.dev.warn.done) return;
+    S.dev.warn.done = true;
+    S.dev.warn = null;
+    sealAndGo();
   }
 
   function devUnlock() {
@@ -7349,7 +7375,7 @@ canvas#game { display:block; cursor:none; touch-action:none; }
     sfx('chest');
   }
 
-  // 在开发者模式里输入密码 2333 时调用：解封（清除持久化锁定）
+  // 面板解锁后：解除历史封印（清除持久化锁定）
   function devClearSeal() {
     var had = false;
     try { had = localStorage.getItem(LOCK_KEY) === '1'; localStorage.removeItem(LOCK_KEY); } catch (e) { }
@@ -7357,105 +7383,275 @@ canvas#game { display:block; cursor:none; touch-action:none; }
   }
 
   function drawDevModal() {
-    ctx.fillStyle = 'rgba(0,0,0,0.46)';
-    ctx.fillRect(0, 0, W, H);
-    var w = Math.min(340, W - 40);
-    var pad = 22, iw = w - pad * 2;
     var d = S.dev;
+    if (d.warn) { drawDevWarn(); return; }
+    var unlocked = !!d.unlocked;
+    var W0 = 372, H0 = unlocked ? 584 : 272;
+    var sc = Math.min(1, (W - 24) / W0, (H - 24) / H0);
+    var ox = (W - W0 * sc) / 2, oy = (H - H0 * sc) / 2;
     var cur = Math.floor(S.time * 2) % 2 === 0;
-
-    var box = function (bx, by, bw, bh, active, val, ph, editKey) {
-      rr(bx, by, bw, bh, 8);
+    var hx = function (x, y, w, h, action) {
+      S.hot.push({ x: ox + x * sc, y: oy + y * sc, w: w * sc, h: h * sc, action: action });
+    };
+    var btn = function (x, y, w, h, label, action, color, hover, fs) {
+      drawButton(ox + x * sc, oy + y * sc, w * sc, h * sc, label, action, color, hover, (fs || 12) * sc);
+    };
+    var card = function (x, y, w, h) {
+      rr(x, y, w, h, 10);
+      ctx.fillStyle = 'rgba(24,32,44,0.045)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(24,32,44,0.08)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    };
+    var inp = function (x, y, w, h, val, ph, key) {
+      var act = d.edit === key;
+      rr(x, y, w, h, 8);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
-      ctx.strokeStyle = active ? '#2a5f9e' : 'rgba(0,0,0,0.18)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = act ? '#2a5f9e' : 'rgba(0,0,0,0.14)';
+      ctx.lineWidth = act ? 2 : 1.4;
       ctx.stroke();
-      var shown = val || ph;
-      text(shown, bx + 10, by + bh / 2, 13, val ? '#2b2b2b' : '#b5b5b5', { baseline: 'middle' });
-      if (active && cur) {
-        var tx = bx + 10 + (val.length * 8.5) + 2;
+      text(val || ph, x + 10, y + h / 2, 11.5, val ? '#242424' : '#b6bcc6', { baseline: 'middle', bold: false });
+      if (act && cur) {
+        var tw = val ? val.length * 7.3 : 0;
         ctx.fillStyle = '#2a5f9e';
-        ctx.fillRect(tx, by + bh / 2 - 8, 2, 16);
+        ctx.fillRect(x + 10 + tw, y + h / 2 - 7, 2, 14);
       }
-      S.hot.push({ x: bx, y: by, w: bw, h: bh, action: function () { d.edit = editKey; } });
+      hx(x, y, w, h, function () { d.edit = key; });
     };
 
-    var unlockH = d.unlocked;
-    var h = unlockH ? Math.min(572, Math.max(320, H - 24)) : 250;
-    var x = (W - w) / 2, y = H / 2 - h / 2;
-    panel(x, y, w, h);
-    text('开发者选项', W / 2, y + 28, 18, '#1b1b1b', { align: 'center', baseline: 'middle', bold: true });
+    ctx.fillStyle = 'rgba(10,12,18,0.56)';
+    ctx.fillRect(0, 0, W, H);
 
-    if (!unlockH) {
-      text('请输入密码', W / 2, y + 66, 12, '#8a8a8a', { align: 'center', baseline: 'middle' });
-      var dots = '•'.repeat(d.pw.length) + (cur ? ' ▌' : ' ');
-      text(dots, W / 2, y + 106, 22, '#2a5f9e', { align: 'center', baseline: 'middle' });
-      text('回车确认 · 退格删除 · Esc 关闭', W / 2, y + 152, 11, '#9a9a9a', { align: 'center', baseline: 'middle' });
-      text('面板密码 2333 · 封印码 1145（在此直接输入回车即可封印）', W / 2, y + 180, 10.5, '#b07878', { align: 'center', baseline: 'middle', bold: false });
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(sc, sc);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.32)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 14;
+    rr(0, 0, W0, H0, 16);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    rr(0, 0, W0, H0, 16);
+    ctx.clip();
+    var hg = ctx.createLinearGradient(0, 0, W0, 52);
+    hg.addColorStop(0, '#31405a');
+    hg.addColorStop(1, '#1a2230');
+    ctx.fillStyle = hg;
+    ctx.fillRect(0, 0, W0, 52);
+    ctx.restore();
+
+    text('开发者面板', 22, 24, 15, '#ffffff', { baseline: 'middle' });
+    text(unlocked ? '本地调试 · 慎用' : '受限访问', 22, 39, 9.5, 'rgba(255,255,255,0.55)', { baseline: 'middle', bold: false });
+
+    (function () {
+      var bs = 26, bx2 = W0 - 14 - bs, by2 = 13;
+      var hov = pointIn(S.mouse.x, S.mouse.y, ox + bx2 * sc, oy + by2 * sc, bs * sc, bs * sc);
+      ctx.beginPath();
+      ctx.arc(bx2 + bs / 2, by2 + bs / 2, bs / 2, 0, 6.2832);
+      ctx.fillStyle = hov ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.10)';
+      ctx.fill();
+      text('×', bx2 + bs / 2, by2 + bs / 2 + 1, 18, '#ffffff', { align: 'center', baseline: 'middle', bold: false });
+      hx(bx2, by2, bs, bs, devClose);
+    })();
+
+    if (!unlocked) {
+      ctx.beginPath();
+      ctx.arc(W0 / 2, 98, 23, 0, 6.2832);
+      ctx.fillStyle = 'rgba(122,106,154,0.13)';
+      ctx.fill();
+      ctx.strokeStyle = '#7a6a9a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(W0 / 2, 92, 6.5, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
+      rr(W0 / 2 - 9, 92, 18, 14, 3);
+      ctx.fillStyle = '#7a6a9a';
+      ctx.fill();
+
+      text('需要访问密码', W0 / 2, 140, 13, '#2b2b2b', { align: 'center', baseline: 'middle' });
+      rr(W0 / 2 - 108, 152, 216, 40, 10);
+      ctx.fillStyle = '#f4f6fa';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.10)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      var dots = '';
+      for (var pi = 0; pi < d.pw.length; pi++) dots += '●';
+      text(d.pw ? dots : '输入密码', W0 / 2, 172, d.pw ? 15 : 11.5, d.pw ? '#2a5f9e' : '#b6bcc6',
+        { align: 'center', baseline: 'middle', bold: false });
+      hx(W0 / 2 - 108, 152, 216, 40, function () { d.edit = 'pw'; });
+      text('回车确认 · 退格删除 · Esc 退出', W0 / 2, 210, 10, '#98a0ab', { align: 'center', baseline: 'middle', bold: false });
+      text('同一会话可输错 3 次 · 第 3 次将封禁', W0 / 2, 232, 9.5, '#cf8a8a', { align: 'center', baseline: 'middle', bold: false });
+      ctx.restore();
       return;
     }
 
-    var yy = y + 52;
-    // 波次跳转
-    text('跳到波次', x + pad, yy, 12, '#8a8a8a', { baseline: 'middle' });
-    yy += 18;
-    var jbW = 104;
-    box(x + pad, yy, iw - jbW - 10, 34, d.edit === 'wave', d.wave, '输入波次', 'wave');
-    drawButton(x + pad + iw - jbW, yy, jbW, 34, '跳转', devJump, '#2a5f9e', '#3a6fae', 13);
-    yy += 46;
+    card(14, 64, 344, 120);
+    text('跳到波次', 28, 80, 10, '#808b9a', { baseline: 'middle', bold: false });
+    inp(28, 88, 176, 34, d.wave, '输入波次', 'wave');
+    text('数值修改', 28, 130, 10, '#808b9a', { baseline: 'middle', bold: false });
+    inp(144, 138, 108, 32, d.val, '输入数值', 'val');
 
-    // 数值修改
-    var f = DEV_FIELDS[d.field];
-    text('数值修改', x + pad, yy, 12, '#8a8a8a', { baseline: 'middle' });
-    yy += 18;
-    var fbW = 116, apW = 78;
-    drawButton(x + pad, yy, fbW, 34, f.name + ' ▸', function () { d.field = (d.field + 1) % DEV_FIELDS.length; d.edit = 'val'; }, '#7a6a9a', '#8f7db5', 13);
-    box(x + pad + fbW + 10, yy, iw - fbW - apW - 20, 34, d.edit === 'val', d.val, '输入数值', 'val');
-    drawButton(x + pad + iw - apW, yy, apW, 34, '应用', devApply, '#2a5f9e', '#3a6fae', 13);
-    yy += 46;
+    card(14, 192, 344, 186);
+    text('快捷操作', 28, 206, 10, '#808b9a', { baseline: 'middle', bold: false });
 
-    // 快捷操作网格
+    card(14, 386, 344, 44);
+    text('无敌模式', 28, 408, 12, '#2b2b2b', { baseline: 'middle' });
+    text(d.god ? '已开启' : '已关闭', 106, 409, 9.5, d.god ? '#b03a4a' : '#9aa0aa', { baseline: 'middle', bold: false });
+    var gx = W0 - 14 - 46, gy = 396;
+    rr(gx, gy, 46, 24, 12);
+    ctx.fillStyle = d.god ? '#c04a58' : 'rgba(0,0,0,0.16)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(d.god ? gx + 46 - 12 : gx + 12, gy + 12, 9, 0, 6.2832);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    hx(14, 386, 344, 44, devToggleGod);
+
+    card(14, 438, 344, 48);
+    inp(28, 446, 150, 32, d.code, '维护码', 'code');
+
+    ctx.restore();
+
+    btn(212, 88, 118, 34, '跳转', devJump, '#2a5f9e', '#3a6fae', 12);
+    btn(28, 138, 108, 32, DEV_FIELDS[d.field].name + ' \u25b8', function () {
+      d.field = (d.field + 1) % DEV_FIELDS.length; d.edit = 'val'; sfx('switch');
+    }, '#7a6a9a', '#8f7db5', 11.5);
+    btn(260, 138, 84, 32, '应用', devApply, '#2a5f9e', '#3a6fae', 11.5);
+
     var qs = [
-      ['金币+1000', function () { devQuick('coins1k'); }],
-      ['金币+10000', function () { devQuick('coins10k'); }],
+      ['金币 +1000', function () { devQuick('coins1k'); }],
+      ['金币 +10000', function () { devQuick('coins10k'); }],
       ['回满生命', function () { devQuick('heal'); }],
-      ['手雷+5', function () { devQuick('nade'); }],
+      ['手雷 +5', function () { devQuick('nade'); }],
       ['护盾加满', function () { devQuick('shield'); }],
-      ['分数+500', function () { devQuick('score500'); }],
-      ['魂晶+10', function () { devQuick('soul10'); }],
+      ['分数 +500', function () { devQuick('score500'); }],
+      ['魂晶 +10', function () { devQuick('soul10'); }],
       ['解锁全武器', devUnlockAll]
     ];
-    var gap = 10, cw = (iw - gap) / 2, bh2 = 36;
+    var qgap = 8, qw = 154, qh = 32;
     for (var qi = 0; qi < qs.length; qi++) {
-      var col = qi % 2, row = Math.floor(qi / 2);
-      var qx = x + pad + col * (cw + gap);
-      var qy = yy + row * (bh2 + gap);
-      drawButton(qx, qy, cw, bh2, qs[qi][0], qs[qi][1], '#3f6f9e', '#5586b5', 12);
+      var qcol = qi % 2, qrow = (qi / 2) | 0;
+      btn(28 + qcol * (qw + qgap), 216 + qrow * 40, qw, qh, qs[qi][0], qs[qi][1], '#3f6f9e', '#5586b5', 11.5);
     }
-    yy += 4 * (bh2 + gap);
-    drawButton(x + pad, yy, iw, bh2, S.dev.god ? '无敌：开（点击关闭）' : '无敌：关（点击开启）', devToggleGod,
-      S.dev.god ? '#b03a4a' : '#5a6472', S.dev.god ? '#c85565' : '#6f7a8a', 13);
-    yy += bh2 + 12;
 
-    // 锁定码（彩蛋）：输入 1145 → 保存记录并跳转 403 页，之后每次打开都跳转
-    text('锁定码（1145 封印 · 密码 2333 解封）', x + pad, yy, 11, '#8a8a8a', { baseline: 'middle' });
-    yy += 14;
-    var lkW = 74;
-    box(x + pad, yy, iw - lkW * 2 - 20, 32, d.edit === 'code', d.code, '输入锁定码', 'code');
-    drawButton(x + pad + iw - lkW * 2 - 10, yy, lkW, 32, '执行', devLock, '#b03a4a', '#c85565', 12);
-    drawButton(x + pad + iw - lkW, yy, lkW, 32, '解锁', devUnlock, '#3f6f9e', '#5586b5', 12);
-    yy += 42;
+    btn(186, 446, 74, 32, '执行', devLock, '#b03a4a', '#c85565', 11.5);
+    btn(268, 446, 74, 32, '解除', devUnlock, '#3f6f9e', '#5586b5', 11.5);
+    btn(14, 496, 164, 32, '重置本局', devResetRun, '#2a5f9e', '#3a6fae', 11.5);
+    btn(194, 496, 164, 32, '恢复默认存档', devWipe, '#8a5a3a', '#a5714f', 11.5);
+    btn(14, 536, 344, 36, '关闭', devClose, '#5a6472', '#6f7a8a', 12);
+  }
 
-    // 底部：重置 / 恢复 / 关闭
-    var bw3 = (iw - gap) / 2;
-    drawButton(x + pad, yy, bw3, 34, '重置本局', devResetRun, '#2a5f9e', '#3a6fae', 13);
-    drawButton(x + pad + bw3 + gap, yy, bw3, 34, '恢复默认存档', devWipe, '#8a5a3a', '#a5714f', 13);
-    yy += 42;
-    drawButton(x + pad, yy, iw, 30, '关闭', devClose, '#5a6472', '#6f7a8a', 13);
+  function drawDevWarn() {
+    var wst = S.dev.warn;
+    if (!wst) return;
+    var soft = wst.mode === 'soft';
+    var soft = wst.mode === 'soft';
+    var seal = wst.mode === 'seal';
+    if (wst.t > 0) {
+      wst.t -= (S.dt || 0.016);
+      if (wst.t <= 0) {
+        if (soft) { devWarnDismiss(); return; }
+        if (!seal) { devSealNow(); return; }
+      }
+    }
+    var W0 = 404, H0 = 268;
+    var sc = Math.min(1, (W - 28) / W0, (H - 28) / H0);
+    var ox = (W - W0 * sc) / 2, oy = (H - H0 * sc) / 2;
+    var btn = function (x, y, w, h, label, action, color, hover, fs) {
+      drawButton(ox + x * sc, oy + y * sc, w * sc, h * sc, label, action, color, hover, (fs || 12.5) * sc);
+    };
+
+    ctx.fillStyle = 'rgba(10,12,18,0.64)';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(sc, sc);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.34)';
+    ctx.shadowBlur = 30;
+    ctx.shadowOffsetY = 14;
+    rr(0, 0, W0, H0, 16);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    rr(0, 0, W0, H0, 16);
+    ctx.clip();
+    var ag = ctx.createLinearGradient(0, 0, W0, 0);
+    ag.addColorStop(0, soft ? '#f0b45a' : '#e0565f');
+    ag.addColorStop(1, soft ? '#d99b34' : '#bf3a44');
+    ctx.fillStyle = ag;
+    ctx.fillRect(0, 0, W0, 5);
+    ctx.restore();
+
+    var cxw = W0 / 2, cyw = 62;
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cxw, cyw - 25);
+    ctx.lineTo(cxw + 25, cyw + 16);
+    ctx.lineTo(cxw - 25, cyw + 16);
+    ctx.closePath();
+    ctx.fillStyle = soft ? '#fdf0da' : '#fbe2e4';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cxw, cyw - 17);
+    ctx.lineTo(cxw + 18, cyw + 12);
+    ctx.lineTo(cxw - 18, cyw + 12);
+    ctx.closePath();
+    ctx.fillStyle = soft ? '#e0a23c' : '#d8464f';
+    ctx.fill();
+    text('!', cxw, cyw + 1, 15, '#ffffff', { align: 'center', baseline: 'middle' });
+    ctx.restore();
+
+    if (soft) {
+      text('密码错误', W0 / 2, 108, 17, '#1b1b1b', { align: 'center', baseline: 'middle' });
+      text('本次会话还剩 ' + clamp(wst.left, 1, 3) + ' 次机会', W0 / 2, 128, 10, '#a08a63',
+        { align: 'center', baseline: 'middle', bold: false });
+      text('已触发开发者保护，你确定要输入这个密码吗？', W0 / 2, 156, 11.5, '#414141', { align: 'center', baseline: 'middle', bold: false });
+      text('第 3 次输错会直接封号！', W0 / 2, 176, 11.5, '#414141', { align: 'center', baseline: 'middle', bold: false });
+      text('回车重新输入', W0 / 2, 200, 10, '#9aa0aa', { align: 'center', baseline: 'middle', bold: false });
+    } else if (seal) {
+      text('确认封禁？', W0 / 2, 108, 17, '#1b1b1b', { align: 'center', baseline: 'middle' });
+      text('已输入封印口令', W0 / 2, 128, 10, '#9aa0aa',
+        { align: 'center', baseline: 'middle', bold: false });
+      text('确定后本页会跳转 403，游戏被锁定。', W0 / 2, 156, 11.5, '#414141', { align: 'center', baseline: 'middle', bold: false });
+      text('之后每次打开都会被拦截，不再有二次确认。', W0 / 2, 176, 11.5, '#414141', { align: 'center', baseline: 'middle', bold: false });
+      text('取消则留在当前页面', W0 / 2, 200, 10, '#9aa0aa', { align: 'center', baseline: 'middle', bold: false });
+    } else {
+      text('访问被封禁', W0 / 2, 108, 17, '#1b1b1b', { align: 'center', baseline: 'middle' });
+      text('开发者保护 · 本次访问已锁定', W0 / 2, 128, 10, '#9aa0aa',
+        { align: 'center', baseline: 'middle', bold: false });
+      text(DEV_BAN_MSG[0], W0 / 2, 156, 11.5, '#414141', { align: 'center', baseline: 'middle', bold: false });
+      text(DEV_BAN_MSG[1], W0 / 2, 176, 11.5, '#414141', { align: 'center', baseline: 'middle', bold: false });
+      text(Math.max(1, Math.ceil(wst.t)) + ' 秒后自动跳转', W0 / 2, 200, 10.5, '#c0555f',
+        { align: 'center', baseline: 'middle', bold: false });
+    }
+    ctx.restore();
+
+    S.hot.length = 0;
+    if (soft) {
+      btn(26, 214, 352, 40, '重新输入', devWarnDismiss, '#d99b34', '#e8b154', 12.5);
+    } else if (seal) {
+      btn(26, 214, 164, 40, '取消', devWarnDismiss, '#8a8f98', '#9aa0aa', 12.5);
+      btn(214, 214, 164, 40, '确定封禁', devSealNow, '#c04a58', '#d05e6c', 12.5);
+    } else {
+      btn(26, 214, 352, 40, '立即跳转', devSealNow, '#c04a58', '#d05e6c', 12.5);
+    }
   }
 
   function drawPaused() {
+    if (S.dev.warn) { drawDevWarn(); return; }
     ctx.fillStyle = 'rgba(0,0,0,0.46)';
     ctx.fillRect(0, 0, W, H);
 
@@ -8184,6 +8380,14 @@ canvas#game { display:block; cursor:none; touch-action:none; }
       return;
     }
 
+    if (S.dev.warn) {
+      for (var wi = 0; wi < S.hot.length; wi++) {
+        var wb = S.hot[wi];
+        if (pointIn(px, py, wb.x, wb.y, wb.w, wb.h)) { wb.action(); break; }
+      }
+      e.preventDefault();
+      return;
+    }
     if (S.mode === 'playing') {
       for (var hi = 0; hi < S.hot.length; hi++) {
         var hb = S.hot[hi];
@@ -8338,6 +8542,17 @@ canvas#game { display:block; cursor:none; touch-action:none; }
   }, { passive: false });
 
   window.addEventListener('keydown', function (e) {
+    if (S.dev.warn) {
+      e.preventDefault();
+      var wmode = S.dev.warn.mode;
+      if (wmode === 'soft') {
+        if (e.key === 'Enter' || e.key === 'Escape' || e.code === 'Space') devWarnDismiss();
+      } else if (wmode === 'seal') {
+        if (e.key === 'Escape') devWarnDismiss();
+        else if (e.key === 'Enter' || e.code === 'Space') devSealNow();
+      } else if (e.key === 'Enter' || e.code === 'Space') devSealNow();
+      return;
+    }
     if ((S.mode === 'paused' || S.mode === 'ready') && S.dev.open) {
       e.preventDefault();
       var d = S.dev;
@@ -8352,8 +8567,8 @@ canvas#game { display:block; cursor:none; touch-action:none; }
       }
       if (e.key === 'Enter') {
         if (!d.unlocked) {
-          if (d.pw === '2333') { d.unlocked = true; sfx('switch'); devClearSeal(); d.edit = 'code'; }
-          else if (d.pw === '1145') { d.pw = ''; sealAndGo(); }
+          if (devIs('open', d.pw)) { d.unlocked = true; d.tries = 0; sfx('switch'); devClearSeal(); d.edit = 'wave'; }
+          else if (devIs('seal', d.pw)) { d.pw = ''; devSealPrompt(); }
           else { d.pw = ''; setTimeout(devWrongWarn, 40); }
         } else if (d.edit === 'val') devApply();
         else if (d.edit === 'code') devLock();
