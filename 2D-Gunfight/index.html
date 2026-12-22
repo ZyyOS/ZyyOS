@@ -805,6 +805,7 @@ canvas#game { display:block; cursor:none; touch-action:none; }
     hitstop: 0,
     walls: [],
     place: null,
+    rockEdit: '',
     placeQ: [],
     route: 'endless',
     scope: false,
@@ -957,6 +958,12 @@ canvas#game { display:block; cursor:none; touch-action:none; }
     }
     var pd = len(player.x - x, player.y - y);
     if (pd < radius + player.r) hurt(dmg * 0.6);
+    for (var ri = S.rocks.length - 1; ri >= 0; ri--) {
+      var rkx = S.rocks[ri];
+      if (!rkx) continue;
+      var rd = len(rkx.x - x, rkx.y - y);
+      if (rd < radius + rkx.r) damageRock(rkx, dmg * 0.8, rkx.x, rkx.y);
+    }
     sfx('boom');
   }
 
@@ -1085,6 +1092,7 @@ canvas#game { display:block; cursor:none; touch-action:none; }
   function buildField() {
     S.rocks = [];
     S.barrels = [];
+    S.rockEdit = '';
     var M = currentMap();
     bgCache = null;
     NAV.dirty = true;
@@ -1115,7 +1123,7 @@ canvas#game { display:block; cursor:none; touch-action:none; }
           var ax = clamp(L.x + rand(-7, 7) * tries, 60 + r, W - 60 - r);
           var ay = clamp(L.y + rand(-7, 7) * tries, 60 + r, H - 60 - r);
           if (freeSpot(ax, ay, r)) {
-            S.rocks.push({ x: ax, y: ay, r: r, seed: Math.random() * 6.28 });
+            S.rocks.push({ x: ax, y: ay, r: r, seed: Math.random() * 6.28, hp: ROCK_HP, maxHp: ROCK_HP, flash: 0 });
             break;
           }
         }
@@ -1127,7 +1135,7 @@ canvas#game { display:block; cursor:none; touch-action:none; }
         for (tries = 0; tries < 40; tries++) {
           var rx = rand(90, W - 90), ry = rand(90, H - 90);
           if (freeSpot(rx, ry, rr0)) {
-            S.rocks.push({ x: rx, y: ry, r: rr0, seed: Math.random() * 6.28 });
+            S.rocks.push({ x: rx, y: ry, r: rr0, seed: Math.random() * 6.28, hp: ROCK_HP, maxHp: ROCK_HP, flash: 0 });
             break;
           }
         }
@@ -1341,6 +1349,26 @@ canvas#game { display:block; cursor:none; touch-action:none; }
       if (dx * dx + dy * dy < rr2 * rr2) return rk;
     }
     return null;
+  }
+
+  var ROCK_HP = 2000;
+
+  function damageRock(rk, dmg, hx, hy) {
+    if (!rk || rk.hp === undefined || rk.hp <= 0) return;
+    rk.hp -= dmg;
+    rk.flash = 0.16;
+    if (hx !== undefined) spark(hx, hy, '#b9c0c8', 3);
+    if (rk.hp <= 0) {
+      var idx = S.rocks.indexOf(rk);
+      if (idx >= 0) S.rocks.splice(idx, 1);
+      NAV.dirty = true;
+      ring(rk.x, rk.y, '#9aa0a6', rk.r * 2.4, 0.5, 6);
+      spark(rk.x, rk.y, '#c9ced6', 22);
+      decal(rk.x, rk.y, 'rgba(40,40,48,0.22)', rk.r * 1.3);
+      floatText(rk.x, rk.y - rk.r - 10, '石头碎裂', '#ffd28a', 14);
+      shakeScreen(8);
+      sfx('boom');
+    }
   }
 
   var WALL_DEF = {
@@ -3072,6 +3100,7 @@ canvas#game { display:block; cursor:none; touch-action:none; }
         if (rkh) {
           spark(b.x, b.y, '#9aa0a6', 5);
           decal(b.x, b.y, 'rgba(70,74,78,0.35)', 12);
+          damageRock(rkh, b.dmg || 12, b.x, b.y);
           dead = true;
         }
       }
@@ -3146,9 +3175,13 @@ canvas#game { display:block; cursor:none; touch-action:none; }
       b.y += b.vy * dt;
       b.life -= dt;
       var dead = b.life <= 0 || b.x < -60 || b.x > W + 60 || b.y < -60 || b.y > H + 60;
-      if (!dead && rockHit(ox, oy, b.x, b.y, b.r)) {
-        spark(b.x, b.y, '#9aa0a6', 4);
-        dead = true;
+      if (!dead) {
+        var ebh = rockHit(ox, oy, b.x, b.y, b.r);
+        if (ebh) {
+          spark(b.x, b.y, '#9aa0a6', 4);
+          damageRock(ebh, (b.dmg || 10) * 0.5, b.x, b.y);
+          dead = true;
+        }
       }
       if (!dead) {
         var wb = wallHit(ox, oy, b.x, b.y, b.r);
@@ -7385,10 +7418,16 @@ canvas#game { display:block; cursor:none; touch-action:none; }
   function drawDevModal() {
     var d = S.dev;
     if (d.warn) { drawDevWarn(); return; }
+    S.hot.length = 0;
     var unlocked = !!d.unlocked;
-    var W0 = 372, H0 = unlocked ? 584 : 272;
-    var sc = Math.min(1, (W - 24) / W0, (H - 24) / H0);
-    var ox = (W - W0 * sc) / 2, oy = (H - H0 * sc) / 2;
+    var rockUI = unlocked && (S.mode === 'paused' || S.mode === 'playing');
+    var W0 = 372, H0 = !unlocked ? 272 : (rockUI ? 656 : 584);
+    var my = rockUI ? 510 : 438;
+    var fy = rockUI ? 568 : 496;
+    var kb = touchMode || W < 720;
+    var sc = Math.min(1, (W - 24) / W0, (H - (kb ? 230 : 0) - 20) / H0);
+    var kbH = kb ? 230 : 0;
+    var ox = (W - W0 * sc) / 2, oy = Math.max(10, (H - kbH - H0 * sc) / 2);
     var cur = Math.floor(S.time * 2) % 2 === 0;
     var hx = function (x, y, w, h, action) {
       S.hot.push({ x: ox + x * sc, y: oy + y * sc, w: w * sc, h: h * sc, action: action });
@@ -7487,9 +7526,10 @@ canvas#game { display:block; cursor:none; touch-action:none; }
       text(d.pw ? dots : '输入密码', W0 / 2, 172, d.pw ? 15 : 11.5, d.pw ? '#2a5f9e' : '#b6bcc6',
         { align: 'center', baseline: 'middle', bold: false });
       hx(W0 / 2 - 108, 152, 216, 40, function () { d.edit = 'pw'; });
-      text('回车确认 · 退格删除 · Esc 退出', W0 / 2, 210, 10, '#98a0ab', { align: 'center', baseline: 'middle', bold: false });
+      text(kb ? '点下方键盘输入 · ✓ 确认' : '回车确认 · 退格删除 · Esc 退出', W0 / 2, 210, 10, '#98a0ab', { align: 'center', baseline: 'middle', bold: false });
       text('同一会话可输错 3 次 · 第 3 次将封禁', W0 / 2, 232, 9.5, '#cf8a8a', { align: 'center', baseline: 'middle', bold: false });
       ctx.restore();
+      if (kb) drawDevKeypad();
       return;
     }
 
@@ -7515,8 +7555,14 @@ canvas#game { display:block; cursor:none; touch-action:none; }
     ctx.fill();
     hx(14, 386, 344, 44, devToggleGod);
 
-    card(14, 438, 344, 48);
-    inp(28, 446, 150, 32, d.code, '维护码', 'code');
+    if (rockUI) {
+      card(14, 438, 344, 64);
+      text('石头编辑', 28, 452, 10, '#808b9a', { baseline: 'middle', bold: false });
+      text('场上 ' + S.rocks.length + ' 块 · 可手动加掩体', 96, 452, 9.5, '#9aa4b2', { baseline: 'middle', bold: false });
+    }
+
+    card(14, my, 344, 48);
+    inp(28, my + 8, 150, 32, d.code, '维护码', 'code');
 
     ctx.restore();
 
@@ -7542,17 +7588,91 @@ canvas#game { display:block; cursor:none; touch-action:none; }
       btn(28 + qcol * (qw + qgap), 216 + qrow * 40, qw, qh, qs[qi][0], qs[qi][1], '#3f6f9e', '#5586b5', 11.5);
     }
 
-    btn(186, 446, 74, 32, '执行', devLock, '#b03a4a', '#c85565', 11.5);
-    btn(268, 446, 74, 32, '解除', devUnlock, '#3f6f9e', '#5586b5', 11.5);
-    btn(14, 496, 164, 32, '重置本局', devResetRun, '#2a5f9e', '#3a6fae', 11.5);
-    btn(194, 496, 164, 32, '恢复默认存档', devWipe, '#8a5a3a', '#a5714f', 11.5);
-    btn(14, 536, 344, 36, '关闭', devClose, '#5a6472', '#6f7a8a', 12);
+    btn(186, my + 8, 74, 32, '执行', devLock, '#b03a4a', '#c85565', 11.5);
+    btn(268, my + 8, 74, 32, '解除', devUnlock, '#3f6f9e', '#5586b5', 11.5);
+    if (rockUI) {
+      btn(28, 460, 98, 32, '放石头', function () { startRockEdit('add'); }, '#3f7d5a', '#52a077', 11.5);
+      btn(134, 460, 98, 32, '删石头', function () { startRockEdit('del'); }, '#8a4444', '#b35757', 11.5);
+      btn(240, 460, 104, 32, '清空石头', function () { clearRocksAll(); }, '#4a5568', '#5f6c84', 11);
+    }
+    btn(14, fy, 164, 32, '重置本局', devResetRun, '#2a5f9e', '#3a6fae', 11.5);
+    btn(194, fy, 164, 32, '恢复默认存档', devWipe, '#8a5a3a', '#a5714f', 11.5);
+    btn(14, fy + 40, 344, 36, '关闭', devClose, '#5a6472', '#6f7a8a', 12);
+    if (kb) drawDevKeypad();
+  }
+
+  function drawDevKeypad() {
+    var d = S.dev;
+    if (!d || !d.open || d.warn) return;
+    var kw = Math.min(348, W - 26);
+    var gap = 8, bw2 = (kw - gap * 2) / 3, bh2 = 44;
+    var totalH = bh2 * 4 + gap * 3;
+    var bx = (W - kw) / 2, by = H - totalH - 16 - SAFE.b;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 8;
+    rr(bx - 10, by - 10, kw + 20, totalH + 20, 18);
+    ctx.fillStyle = 'rgba(17,23,32,0.95)';
+    ctx.fill();
+    ctx.restore();
+    rr(bx - 10, by - 10, kw + 20, totalH + 20, 18);
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'ok'];
+    for (var i = 0; i < keys.length; i++) {
+      (function (k) {
+        var col = i % 3, row = (i / 3) | 0;
+        var x = bx + col * (bw2 + gap), y = by + row * (bh2 + gap);
+        var label = k === 'back' ? '\u232b' : (k === 'ok' ? '\u2713' : k);
+        var c1 = k === 'ok' ? '#2f6f9a' : (k === 'back' ? '#6d4a4a' : '#39424f');
+        var c2 = k === 'ok' ? '#3f93c8' : (k === 'back' ? '#8d5f5f' : '#4d5866');
+        drawButton(x, y, bw2, bh2, label, function () { devInputKey(k); },
+          c1, c2, (k === 'back' || k === 'ok') ? 19 : 21);
+      })(keys[i]);
+    }
+  }
+
+  function devInputKey(k) {
+    var d = S.dev;
+    if (!d || !d.open) return;
+    if (k === 'ok') k = 'enter';
+    if (k === 'back') {
+      if (!d.unlocked) d.pw = d.pw.slice(0, -1);
+      else if (d.edit === 'val') d.val = d.val.slice(0, -1);
+      else if (d.edit === 'code') d.code = d.code.slice(0, -1);
+      else d.wave = d.wave.slice(0, -1);
+      sfx('switch');
+      return;
+    }
+    if (k === 'enter') {
+      if (!d.unlocked) {
+        if (devIs('open', d.pw)) { d.unlocked = true; d.tries = 0; sfx('switch'); devClearSeal(); d.edit = 'wave'; }
+        else if (devIs('seal', d.pw)) { d.pw = ''; devSealPrompt(); }
+        else { d.pw = ''; setTimeout(devWrongWarn, 40); }
+      } else if (d.edit === 'val') devApply();
+      else if (d.edit === 'code') devLock();
+      else devJump();
+      return;
+    }
+    if (k === '.') {
+      if (d.unlocked && d.edit === 'val' && d.val.indexOf('.') < 0 && d.val.length < 8) d.val += '.';
+      return;
+    }
+    if (!/^[0-9]$/.test(k)) return;
+    if (!d.unlocked) { if (d.pw.length < 4) d.pw += k; }
+    else if (d.edit === 'val') { if (d.val.length < 8) d.val += k; }
+    else if (d.edit === 'code') { if (d.code.length < 8) d.code += k; }
+    else if (d.wave.length < 5) d.wave += k;
+    sfx('switch');
   }
 
   function drawDevWarn() {
     var wst = S.dev.warn;
     if (!wst) return;
-    var soft = wst.mode === 'soft';
+    S.hot.length = 0;
     var soft = wst.mode === 'soft';
     var seal = wst.mode === 'seal';
     if (wst.t > 0) {
@@ -7650,8 +7770,52 @@ canvas#game { display:block; cursor:none; touch-action:none; }
     }
   }
 
+  function drawPauseRockBar() {
+    var bw = Math.min(372, W - 20), bh = 58;
+    var bx = (W - bw) / 2, by = H - bh - 12 - SAFE.b;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    rr(bx, by, bw, bh, 16);
+    var bg = ctx.createLinearGradient(bx, by, bx, by + bh);
+    bg.addColorStop(0, '#232b36');
+    bg.addColorStop(1, '#151a22');
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.restore();
+    rr(bx, by, bw, bh, 16);
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    var pad = 9, gap = 7;
+    var tw = (bw - pad * 2 - gap * 3) / 4, ty = by + 12, th = bh - 24;
+    var items = [
+      ['add', '放石头', '#3f7d5a', '#52a077'],
+      ['del', '删石头', '#8a4444', '#b35757'],
+      ['clear', '清空', '#4a5568', '#5f6c84'],
+      ['exit', '完成', '#2f6f9a', '#3c8cc2']
+    ];
+    for (var i = 0; i < items.length; i++) {
+      (function (it) {
+        var bx2 = bx + pad + i * (tw + gap);
+        var on = S.rockEdit === it[0];
+        drawButton(bx2, ty, tw, th, it[1], function () {
+          if (it[0] === 'exit') { S.rockEdit = ''; sfx('switch'); return; }
+          if (it[0] === 'clear') { clearRocksAll(); return; }
+          if (S.rockEdit === it[0]) return;
+          S.rockEdit = it[0];
+          sfx('switch');
+        }, on ? it[3] : it[2], it[3], Math.min(15, tw / 4.4));
+      })(items[i]);
+    }
+  }
+
   function drawPaused() {
     if (S.dev.warn) { drawDevWarn(); return; }
+    if (S.dev.open) { drawDevModal(); return; }
+    if (S.rockEdit) { drawPauseRockBar(); return; }
     ctx.fillStyle = 'rgba(0,0,0,0.46)';
     ctx.fillRect(0, 0, W, H);
 
@@ -7852,6 +8016,119 @@ canvas#game { display:block; cursor:none; touch-action:none; }
     }
   }
 
+  function startRockEdit(kind) {
+    if (S.mode !== 'paused' && S.mode !== 'playing') {
+      floatText(W / 2, H / 2, '先开一局游戏，暂停后再编辑石头', '#ffd28a', 14);
+      return;
+    }
+    if (S.dev.open) S.dev.open = false;
+    S.rockEdit = kind;
+    S.mode = 'paused';
+    sfx('switch');
+    floatText(W / 2, H / 2 - 48, kind === 'add' ? '放石头：点击地面放置' : '删石头：点击石头移除',
+      '#8ad9ff', 15);
+  }
+
+  function rockEditAt(x, y) {
+    var i, best = -1, bd = 1e9, d, rk, rr;
+    if (S.rockEdit === 'add') {
+      rr = 24 + Math.random() * 5;
+      if (!placeValid(x, y, rr + 2)) {
+        floatText(x, y - 20, '这里放不下', '#ff8a8a', 13);
+        tone(180, 0.1, 'square', 0.04, 120);
+        return;
+      }
+      S.rocks.push({ x: x, y: y, r: rr, seed: Math.random() * 6.28, hp: ROCK_HP, maxHp: ROCK_HP, flash: 0 });
+      NAV.dirty = true;
+      ring(x, y, '#cfd7e2', rr * 2.2, 0.35, 4);
+      spark(x, y, '#dfe6ee', 10);
+      sfx('buy');
+      return;
+    }
+    if (S.rockEdit !== 'del') return;
+    for (i = 0; i < S.rocks.length; i++) {
+      d = len(x - S.rocks[i].x, y - S.rocks[i].y) - S.rocks[i].r;
+      if (d < bd) { bd = d; best = i; }
+    }
+    if (best < 0 || bd > 26) {
+      floatText(x, y - 16, '这里没有石头', '#ffd28a', 13);
+      tone(180, 0.1, 'square', 0.04, 120);
+      return;
+    }
+    rk = S.rocks[best];
+    S.rocks.splice(best, 1);
+    NAV.dirty = true;
+    decal(rk.x, rk.y, 'rgba(0,0,0,0.10)', rk.r);
+    spark(rk.x, rk.y, '#c9cfd8', 12);
+    floatText(rk.x, rk.y - rk.r - 10, '已移除', '#8ad9ff', 12);
+    sfx('switch');
+  }
+
+  function clearRocksAll() {
+    if (!S.rocks.length) { floatText(W / 2, H / 2, '本来就没有石头', '#ffd28a', 14); return; }
+    var n = S.rocks.length;
+    S.rocks = [];
+    NAV.dirty = true;
+    sfx('chest');
+    floatText(W / 2, H / 2, '已清空 ' + n + ' 块石头', '#8ad9ff', 15);
+  }
+
+  function drawRockGhost() {
+    if (!S.rockEdit || S.mode !== 'paused') return;
+    var i, best = -1, bd = 1e9, d, rk;
+    var gx = clamp(S.mouse.x, 10, W - 10), gy = clamp(S.mouse.y, 10, H - 10);
+    if (S.rockEdit === 'add') {
+      var gok = placeValid(gx, gy, 26);
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      ctx.beginPath();
+      ctx.arc(gx, gy, 26, 0, Math.PI * 2);
+      ctx.fillStyle = gok ? '#8b9099' : 'rgba(200,60,60,0.5)';
+      ctx.fill();
+      ctx.setLineDash([6, 5]);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = gok ? '#e8eef5' : '#ff6b6b';
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    } else {
+      for (i = 0; i < S.rocks.length; i++) {
+        d = len(gx - S.rocks[i].x, gy - S.rocks[i].y) - S.rocks[i].r;
+        if (d < bd) { bd = d; best = i; }
+      }
+      if (best >= 0 && bd < 26) {
+        rk = S.rocks[best];
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(rk.x, rk.y, rk.r + 4, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ff6b6b';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+    }
+    var ty = H - 58 - 12 - SAFE.b - 54;
+    var lbl = S.rockEdit === 'add' ? '放石头 · 点击地面' : '删石头 · 点击石头';
+    lbl += ' · 场上 ' + S.rocks.length + ' 块';
+    if (!touchMode && W >= 620) lbl += ' · Esc/右键退出';
+    var lw = Math.min(W - 16, lbl.length * 6.8 + 28);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 4;
+    rr(W / 2 - lw / 2, ty - 14, lw, 28, 14);
+    ctx.fillStyle = 'rgba(12,17,24,0.9)';
+    ctx.fill();
+    ctx.restore();
+    rr(W / 2 - lw / 2, ty - 14, lw, 28, 14);
+    ctx.strokeStyle = 'rgba(138,217,255,0.5)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    text(lbl, W / 2, ty, 11.5, '#eaf4ff', { align: 'center', baseline: 'middle' });
+  }
+
   function drawPlaceGhost() {
     if (!S.place || !WALL_DEF[S.place] || S.mode !== 'playing') return;
     var def = WALL_DEF[S.place];
@@ -7910,6 +8187,39 @@ canvas#game { display:block; cursor:none; touch-action:none; }
       ctx.arc(rk.x - rk.r * 0.25, rk.y - rk.r * 0.28, rk.r * 0.5, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255,255,255,0.18)';
       ctx.fill();
+
+      var hpr = (rk.maxHp ? Math.max(0, rk.hp / rk.maxHp) : 1);
+      if (hpr < 1) {
+        var ci, cn = hpr < 0.34 ? 4 : (hpr < 0.67 ? 2 : 1), ca = rk.seed || 0;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(26,28,34,0.72)';
+        ctx.lineWidth = 1.8;
+        for (ci = 0; ci < cn; ci++) {
+          var ang = ca + ci * 1.9, sd = rk.r * (0.15 + 0.12 * ci);
+          ctx.beginPath();
+          ctx.moveTo(rk.x + Math.cos(ang) * sd, rk.y + Math.sin(ang) * sd);
+          ctx.lineTo(rk.x + Math.cos(ang + 0.7) * rk.r * 0.62, rk.y + Math.sin(ang + 0.7) * rk.r * 0.62);
+          ctx.lineTo(rk.x + Math.cos(ang + 0.15) * rk.r * 0.92, rk.y + Math.sin(ang + 0.15) * rk.r * 0.92);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        var bw2 = Math.max(34, rk.r * 2.1), bh2 = 5;
+        var bx2 = rk.x - bw2 / 2, by2 = rk.y - rk.r - 14;
+        ctx.fillStyle = 'rgba(10,12,16,0.5)';
+        rr(bx2 - 1, by2 - 1, bw2 + 2, bh2 + 2, 3);
+        ctx.fill();
+        ctx.fillStyle = hpr > 0.5 ? '#8fd88a' : (hpr > 0.25 ? '#e8c05a' : '#e5645a');
+        rr(bx2, by2, bw2 * hpr, bh2, 2);
+        ctx.fill();
+      }
+      if (rk.flash > 0) {
+        rk.flash -= (S.dt || 0.016);
+        ctx.beginPath();
+        ctx.arc(rk.x, rk.y, rk.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.18 + 0.3 * Math.max(0, rk.flash)) + ')';
+        ctx.fill();
+      }
     }
     for (i = 0; i < S.barrels.length; i++) {
       brl = S.barrels[i];
@@ -8293,6 +8603,7 @@ canvas#game { display:block; cursor:none; touch-action:none; }
     if (S.mode === 'playing' || S.mode === 'paused' || S.mode === 'upgrade') drawPlayer();
     if (S.raid) drawRaidCompass();
     drawPlaceGhost();
+    drawRockGhost();
     drawTexts();
     if (S.banner > 0) drawBanner();
 
@@ -8376,6 +8687,7 @@ canvas#game { display:block; cursor:none; touch-action:none; }
       if (e.button === 2) {
         if (S.route === 'sniper' && S.mode === 'playing') { S.scope = !S.scope; sfx('switch'); }
         else if (S.place) { S.place = null; S.placeQ = []; }
+        else if (S.rockEdit) { S.rockEdit = ''; sfx('switch'); }
       }
       return;
     }
@@ -8418,6 +8730,17 @@ canvas#game { display:block; cursor:none; touch-action:none; }
       S.mouse.y = py;
       S.mouse.down = true;
     } else if (S.mode === 'paused') {
+      if (S.rockEdit) {
+        for (var rk2 = 0; rk2 < S.hot.length; rk2++) {
+          var rb = S.hot[rk2];
+          if (pointIn(px, py, rb.x, rb.y, rb.w, rb.h)) { rb.action(); e.preventDefault(); return; }
+        }
+        S.mouse.x = px;
+        S.mouse.y = py;
+        rockEditAt(px, py);
+        e.preventDefault();
+        return;
+      }
       var hitPause = false;
       for (var hp = 0; hp < S.hot.length; hp++) {
         var hpb = S.hot[hp];
@@ -8556,33 +8879,11 @@ canvas#game { display:block; cursor:none; touch-action:none; }
     if ((S.mode === 'paused' || S.mode === 'ready') && S.dev.open) {
       e.preventDefault();
       var d = S.dev;
-      var tgt = d.edit === 'val' ? d.val : d.wave;
       if (e.code === 'Escape') { d.open = false; return; }
-      if (e.key === 'Backspace') {
-        if (!d.unlocked) d.pw = d.pw.slice(0, -1);
-        else if (d.edit === 'val') d.val = d.val.slice(0, -1);
-        else if (d.edit === 'code') d.code = d.code.slice(0, -1);
-        else d.wave = d.wave.slice(0, -1);
-        return;
-      }
-      if (e.key === 'Enter') {
-        if (!d.unlocked) {
-          if (devIs('open', d.pw)) { d.unlocked = true; d.tries = 0; sfx('switch'); devClearSeal(); d.edit = 'wave'; }
-          else if (devIs('seal', d.pw)) { d.pw = ''; devSealPrompt(); }
-          else { d.pw = ''; setTimeout(devWrongWarn, 40); }
-        } else if (d.edit === 'val') devApply();
-        else if (d.edit === 'code') devLock();
-        else devJump();
-        return;
-      }
-      if (/^[0-9]$/.test(e.key)) {
-        if (!d.unlocked) { if (d.pw.length < 4) d.pw += e.key; }
-        else if (d.edit === 'val') { if (d.val.length < 8) d.val += e.key; }
-        else if (d.edit === 'code') { if (d.code.length < 8) d.code += e.key; }
-        else if (d.wave.length < 5) d.wave += e.key;
-        return;
-      }
-      if (e.key === '.' && d.edit === 'val' && d.val.indexOf('.') < 0 && d.val.length < 8) { d.val += '.'; return; }
+      if (e.key === 'Backspace') { devInputKey('back'); return; }
+      if (e.key === 'Enter') { devInputKey('enter'); return; }
+      if (/^[0-9]$/.test(e.key)) { devInputKey(e.key); return; }
+      if (e.key === '.') { devInputKey('.'); return; }
       return;
     }
     var k = (e.key || '').toLowerCase();
@@ -8597,6 +8898,8 @@ canvas#game { display:block; cursor:none; touch-action:none; }
     if (k === 'g' && S.mode === 'playing') throwGrenade();
     if (k === 'shift' && S.mode === 'playing') useShield();
     if (k === 'p' || k === 'escape') {
+      if (k === 'escape' && S.rockEdit) { S.rockEdit = ''; sfx('switch'); return; }
+      if (k === 'p' && S.rockEdit) { S.rockEdit = ''; }
       if (k === 'escape' && S.place) { S.place = null; S.placeQ = []; return; }
       if (S.mode === 'playing') S.mode = 'paused';
       else if (S.mode === 'paused') S.mode = 'playing';
