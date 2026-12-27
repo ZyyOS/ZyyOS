@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>2048 · 星核</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:#05070e;color:#e9efff;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-user-select:none;user-select:none;
+}
+button{font-family:inherit}
+
+/* ===== 背景 ===== */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(72px);opacity:.5;mix-blend-mode:screen}
+.b1{width:62vmax;height:62vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle,#2b6cff,transparent 66%);animation:drift1 26s ease-in-out infinite}
+.b2{width:56vmax;height:56vmax;right:-20vmax;top:-12vmax;background:radial-gradient(circle,#a13bff,transparent 66%);animation:drift2 33s ease-in-out infinite}
+.b3{width:72vmax;height:72vmax;left:18%;bottom:-38vmax;background:radial-gradient(circle,#00c9c0,transparent 66%);animation:drift3 39s ease-in-out infinite}
+@keyframes drift1{50%{transform:translate3d(8vmax,6vmax,0) scale(1.14)}}
+@keyframes drift2{50%{transform:translate3d(-7vmax,9vmax,0) scale(1.1)}}
+@keyframes drift3{50%{transform:translate3d(6vmax,-8vmax,0) scale(1.12)}}
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.65;animation:twinkle 7s ease-in-out infinite alternate;
+  background-image:
+   radial-gradient(1.4px 1.4px at 12% 18%, rgba(255,255,255,.9), transparent),
+   radial-gradient(1.2px 1.2px at 79% 11%, rgba(180,220,255,.85), transparent),
+   radial-gradient(1.1px 1.1px at 34% 78%, rgba(255,255,255,.7), transparent),
+   radial-gradient(1.6px 1.6px at 66% 62%, rgba(200,225,255,.8), transparent),
+   radial-gradient(1.1px 1.1px at 88% 84%, rgba(255,255,255,.6), transparent),
+   radial-gradient(1.3px 1.3px at 8% 62%, rgba(170,210,255,.7), transparent),
+   radial-gradient(1px 1px at 52% 28%, rgba(255,255,255,.55), transparent),
+   radial-gradient(1.2px 1.2px at 22% 44%, rgba(190,225,255,.6), transparent)}
+@keyframes twinkle{from{opacity:.35}to{opacity:.85}}
+
+/* ===== 布局 ===== */
+.app{position:relative;z-index:1;width:min(800px,100%);padding:clamp(10px,2.4vmin,26px);
+  display:flex;flex-direction:column;gap:clamp(8px,1.6vmin,16px)}
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(150deg,#3a7bff,#a44bff);
+  box-shadow:0 0 24px rgba(90,120,255,.6),inset 0 1px 0 rgba(255,255,255,.4)}
+h1{font-size:clamp(18px,2.6vmin,24px);margin:0;letter-spacing:.06em;font-weight:800;
+  background:linear-gradient(90deg,#d5e3ff,#8fb6ff 45%,#c9a6ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span{font-weight:600;letter-spacing:.22em;font-size:.68em}
+.sub{margin:3px 0 0;font-size:10.5px;color:#7888ad;letter-spacing:.16em}
+.scores{display:flex;gap:10px;align-items:stretch}
+.score-box{min-width:88px;padding:7px 14px;border-radius:14px;text-align:center;
+  background:rgba(255,255,255,.05);border:1px solid rgba(160,190,255,.14);backdrop-filter:blur(8px)}
+.score-box span{display:block;font-size:9.5px;letter-spacing:.2em;color:#7c8cb4}
+.score-box strong{font-size:clamp(16px,2.3vmin,20px);font-variant-numeric:tabular-nums;color:#eaf2ff}
+.score-box.best strong{color:#9fe6ff}
+.sound{padding:0 12px;border-radius:14px;cursor:pointer;font-size:10.5px;letter-spacing:.08em;
+  background:rgba(255,255,255,.05);border:1px solid rgba(160,190,255,.14);color:#93a8d0;
+  transition:.2s;white-space:nowrap}
+.sound:hover{background:rgba(255,255,255,.1);color:#cfe0ff;border-color:rgba(150,205,255,.45)}
+.sound.mute{color:#5f6c8c}
+
+.stage{display:flex;gap:clamp(12px,1.8vmin,20px);align-items:flex-start}
+.board-wrap{position:relative;flex:1 1 auto;min-width:0;max-width:min(58vh,548px)}
+.board{position:relative;width:100%;aspect-ratio:1;border-radius:26px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(23,31,57,.94),rgba(8,11,22,.97));
+  box-shadow:0 40px 80px -32px #000,0 0 0 1px rgba(120,155,255,.16),inset 0 1px 0 rgba(255,255,255,.07);
+  touch-action:none}
+.board::after{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:3;
+  box-shadow:inset 0 0 60px -20px rgba(90,140,255,.35)}
+.grid-layer,.tiles-layer{position:absolute;inset:0}
+.cellbg{position:absolute;left:0;top:0;border-radius:calc(var(--cell,60px)*.22);
+  background:rgba(255,255,255,.032);box-shadow:inset 0 0 0 1px rgba(255,255,255,.045)}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+
+/* ===== 方块 ===== */
+.tile{position:absolute;left:0;top:0;width:var(--cell,60px);height:var(--cell,60px);will-change:transform;
+  transition:transform 118ms cubic-bezier(.22,.8,.28,1);z-index:1}
+.tile-face{position:relative;overflow:hidden;width:100%;height:100%;border-radius:calc(var(--cell,60px)*.22);
+  display:grid;place-items:center;font-weight:800;font-size:calc(var(--cell,60px)*.4);
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  background:linear-gradient(150deg,#1b2440,#131a2e);color:#93a8d0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 8px rgba(0,0,0,.35),0 8px 18px -10px rgba(0,0,0,.9)}
+.tile-face.d3{font-size:calc(var(--cell,60px)*.36)}
+.tile-face.d4{font-size:calc(var(--cell,60px)*.29)}
+.tile-face.d5{font-size:calc(var(--cell,60px)*.24)}
+
+.v2 .tile-face{background:linear-gradient(150deg,#22304e,#161f36);color:#9fb4dd}
+.v4 .tile-face{background:linear-gradient(150deg,#283a5e,#1a2542);color:#b6cbf2}
+.v8 .tile-face{background:linear-gradient(150deg,#0f4b6b,#0a2c43);color:#7fe6ff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 20px -8px rgba(60,190,255,.85)}
+.v16 .tile-face{background:linear-gradient(150deg,#0f5f6e,#08363f);color:#8df4f0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 20px -8px rgba(60,235,230,.85)}
+.v32 .tile-face{background:linear-gradient(150deg,#116b52,#083a2d);color:#8ff2bf;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 20px -8px rgba(60,240,170,.8)}
+.v64 .tile-face{background:linear-gradient(150deg,#2f7a34,#164a1c);color:#c4f9a3;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 22px -8px rgba(140,240,90,.8)}
+.v128 .tile-face{background:linear-gradient(150deg,#8a6f0f,#4a3a06);color:#ffe98a;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 24px -6px rgba(255,215,90,.85)}
+.v256 .tile-face{background:linear-gradient(150deg,#9d5309,#5a2f05);color:#ffd08a;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 26px -6px rgba(255,160,70,.9)}
+.v512 .tile-face{background:linear-gradient(150deg,#a5300f,#5c1a07);color:#ffb392;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 28px -6px rgba(255,110,70,.9)}
+.v1024 .tile-face{background:linear-gradient(150deg,#9a1350,#4d0828);color:#ffa3cd;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 30px -5px rgba(255,80,150,.9)}
+.v2048 .tile-face{background:linear-gradient(150deg,#6f16b0,#340a52);color:#ddb8ff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 34px -4px rgba(180,110,255,.95)}
+.v4096 .tile-face{background:linear-gradient(150deg,#2a2fc0,#11136b);color:#bcc4ff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 34px -4px rgba(130,140,255,.95)}
+.v8192 .tile-face{background:linear-gradient(150deg,#0a6fa8,#03324d);color:#a5eaff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 34px -4px rgba(80,210,255,.95)}
+
+.tile.prism .tile-face{
+  font-size:calc(var(--cell,60px)*.52);color:#0a1020;
+  background:linear-gradient(120deg,#ff5f8a,#ffc46b,#6cf7d0,#7aa8ff,#c07bff,#ff5f8a);
+  background-size:340% 340%;animation:sheen 3.6s linear infinite;
+  box-shadow:0 0 26px -4px rgba(180,140,255,.95),inset 0 0 0 1px rgba(255,255,255,.55)}
+@keyframes sheen{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+
+@keyframes tileSpawn{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+.tile-face.spawn{animation:tileSpawn 210ms cubic-bezier(.2,.9,.3,1)}
+
+/* 合并：被吸收块向中心挤压并迅速缩小 */
+@keyframes tileAbsorb{0%{transform:scale(1);filter:brightness(1)}
+  55%{transform:scale(1.02);filter:brightness(1.5)}
+  100%{transform:scale(.72);filter:brightness(2);opacity:.15}}
+.tile-face.absorb{animation:tileAbsorb 120ms ease-in forwards}
+
+/* 合并：目标块先轻微鼓起，随后高光回弹 */
+@keyframes tileGather{0%{transform:scale(1);filter:brightness(1)}
+  100%{transform:scale(1.07);filter:brightness(1.35)}}
+.tile-face.gather{animation:tileGather 110ms ease-out forwards}
+@keyframes tilePop{0%{transform:scale(1.07)}36%{transform:scale(1.22)}100%{transform:scale(1)}}
+.tile-face.pop{animation:tilePop 270ms cubic-bezier(.3,1.6,.5,1)}
+.tile-face.pop::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.95),rgba(255,255,255,.35) 42%,rgba(255,255,255,0) 72%);
+  animation:flashOut 300ms ease-out forwards}
+@keyframes flashOut{0%{opacity:.9}100%{opacity:0}}
+
+@keyframes tileVanish{to{transform:scale(.1);opacity:0}}
+.tile.vanish .tile-face{animation:tileVanish 220ms ease-in forwards}
+
+.board.no-anim .tile{transition:none !important}
+
+/* ===== 特效层 ===== */
+.float-score{position:absolute;z-index:5;pointer-events:none;font-weight:900;
+  font-size:calc(var(--cell,60px)*.3);color:#a8f0ff;text-shadow:0 0 14px rgba(80,220,255,.95);
+  transform:translate(-50%,-50%);animation:floatUp .78s ease-out forwards}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+  22%{opacity:1;transform:translate(-50%,-58%) scale(1.15)}
+  100%{opacity:0;transform:translate(-50%,-155%) scale(1)}}
+
+.board-wrap.shake{animation:shakeIt 330ms cubic-bezier(.36,.07,.19,.97)}
+@keyframes shakeIt{
+  10%,90%{transform:translate3d(-1px,0,0)}
+  20%,80%{transform:translate3d(2px,0,0)}
+  30%,50%,70%{transform:translate3d(-4px,0,0)}
+  40%,60%{transform:translate3d(4px,0,0)}}
+
+.combo-badge{position:absolute;top:-11px;right:16px;z-index:7;padding:5px 13px;border-radius:99px;
+  font-size:11.5px;font-weight:800;letter-spacing:.08em;
+  background:linear-gradient(100deg,#ff7a3d,#ff3d81);color:#fff;
+  box-shadow:0 0 24px -4px rgba(255,80,140,.95);
+  opacity:0;transform:translateY(8px) scale(.85);transition:.26s cubic-bezier(.2,1.5,.4,1)}
+.combo-badge.show{opacity:1;transform:translateY(0) scale(1)}
+
+/* ===== 侧栏 ===== */
+.panel{flex:0 0 clamp(176px,19vw,216px);display:flex;flex-direction:column;gap:9px;
+  max-height:min(58vh,548px);overflow-y:auto;scrollbar-width:none;padding-right:2px}
+.panel::-webkit-scrollbar{width:0;height:0}
+.card{background:rgba(255,255,255,.042);border:1px solid rgba(150,185,255,.14);
+  border-radius:18px;padding:11px 13px;backdrop-filter:blur(10px)}
+.card h3{margin:0 0 8px;font-size:9.5px;letter-spacing:.22em;color:#7c8cb4;font-weight:600}
+.bar-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.bar-head span{font-size:10px;letter-spacing:.2em;color:#7c8cb4}
+.bar-head b{font-size:13px;color:#9fe6ff;font-variant-numeric:tabular-nums}
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.bar i{display:block;height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,#38d9ff,#7c5cff 55%,#ff5ea8);
+  box-shadow:0 0 16px rgba(90,180,255,.85);transition:width .28s ease}
+.skills{display:flex;flex-direction:column;gap:7px}
+.skill{display:flex;align-items:center;gap:9px;width:100%;padding:9px 11px;border-radius:14px;
+  cursor:pointer;font:inherit;color:#dfe8ff;text-align:left;
+  background:linear-gradient(150deg,rgba(64,96,168,.26),rgba(28,38,78,.3));
+  border:1px solid rgba(140,180,255,.18);
+  transition:transform .12s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease}
+.skill:hover{transform:translateY(-1px);border-color:rgba(150,205,255,.5);
+  box-shadow:0 8px 22px -12px rgba(80,150,255,.95)}
+.skill .ico{flex:0 0 auto;font-size:14px;width:26px;height:26px;display:grid;place-items:center;
+  border-radius:9px;background:rgba(140,190,255,.14);color:#a9d4ff}
+.skill .txt{flex:1;display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.skill .txt b{font-size:12.5px;font-weight:700}
+.skill .txt i{font-size:10px;color:#7e8cb3;font-style:normal}
+.skill .cost{font-size:10.5px;font-variant-numeric:tabular-nums;color:#8fe4ff;
+  background:rgba(80,200,255,.12);padding:2px 7px;border-radius:99px}
+.skill.off{opacity:.36;cursor:not-allowed}
+.skill.off:hover{transform:none;box-shadow:none;border-color:rgba(140,180,255,.18)}
+.skill.active{border-color:#8ad4ff;background:linear-gradient(150deg,rgba(60,140,220,.36),rgba(40,70,140,.3));
+  box-shadow:0 0 0 1px rgba(140,215,255,.6),0 0 26px -8px rgba(90,200,255,.95)}
+.btn{width:100%;padding:11px;border-radius:14px;border:1px solid rgba(150,185,255,.2);
+  background:rgba(255,255,255,.05);color:#dfe8ff;font:inherit;font-weight:700;font-size:12.5px;
+  letter-spacing:.08em;cursor:pointer;transition:.18s}
+.btn:hover{background:rgba(255,255,255,.1);border-color:rgba(150,205,255,.5)}
+.skill:focus-visible,.btn:focus-visible,.sound:focus-visible,.ov-btn:focus-visible{outline:2px solid #8ad4ff;outline-offset:2px}
+
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.badge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:6px 2px;border-radius:11px;font-size:8.5px;line-height:1.2;text-align:center;
+  background:rgba(255,255,255,.028);border:1px solid rgba(150,185,255,.1);color:#48536f;
+  transition:.3s;cursor:default}
+.badge .g{font-size:12px;line-height:1}
+.badge.on{color:#d3e7ff;background:linear-gradient(150deg,rgba(70,130,220,.3),rgba(40,60,120,.22));
+  border-color:rgba(150,210,255,.5);box-shadow:0 0 16px -7px rgba(110,190,255,.95)}
+
+.logs{display:flex;flex-direction:column;gap:5px}
+.log-row{display:flex;align-items:baseline;gap:6px;font-size:10px;color:#7888a8}
+.log-row b{color:#d3e2ff;font-variant-numeric:tabular-nums;font-weight:700;font-size:11.5px}
+.log-row em{margin-left:auto;font-style:normal;color:#5c6784;font-variant-numeric:tabular-nums}
+.log-empty{font-size:10px;color:#515c78;padding:2px 0}
+
+.tip{font-size:10px;line-height:1.7;color:#6b7a9c;letter-spacing:.02em}
+.tip b{color:#93a8d0;font-weight:600}
+
+.board.purging .tile{cursor:crosshair}
+.board.purging .tile .tile-face{animation:pulsePick 1s ease-in-out infinite}
+@keyframes pulsePick{50%{filter:brightness(1.45)}}
+
+/* ===== 覆盖层 ===== */
+.overlay{position:absolute;inset:0;z-index:6;display:grid;place-items:center;
+  background:rgba(4,7,16,.74);backdrop-filter:blur(10px);
+  opacity:0;pointer-events:none;transition:opacity .28s ease}
+.overlay.show{opacity:1;pointer-events:auto}
+.ov-inner{text-align:center;padding:22px}
+.ov-inner h2{font-size:clamp(20px,3.4vmin,27px);margin:0 0 8px;letter-spacing:.06em;
+  background:linear-gradient(90deg,#9fd6ff,#c9a6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ov-inner p{color:#93a3c9;font-size:12.5px;margin:0 0 18px;line-height:1.7}
+.ov-btn{width:auto;padding:12px 28px;border-radius:99px;border:none;cursor:pointer;font:inherit;
+  font-weight:800;font-size:13px;letter-spacing:.1em;color:#08101f;
+  background:linear-gradient(100deg,#7fe3ff,#a58bff);
+  box-shadow:0 10px 30px -10px rgba(110,190,255,.95);transition:.2s}
+.ov-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+
+/* ===== 成就 toast ===== */
+.toasts{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;
+  display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:9px 16px;border-radius:14px;color:#fff;font-size:12px;font-weight:700;letter-spacing:.05em;
+  background:linear-gradient(120deg,rgba(56,120,225,.92),rgba(146,92,230,.92));
+  border:1px solid rgba(190,220,255,.4);
+  box-shadow:0 14px 34px -14px rgba(80,150,255,.95);
+  animation:toastIn .38s cubic-bezier(.2,1.4,.4,1),toastOut .45s ease-in 2.2s forwards}
+.toast small{display:block;font-weight:500;font-size:10px;opacity:.8;margin-top:2px;letter-spacing:.02em}
+@keyframes toastIn{from{opacity:0;transform:translateY(-16px) scale(.9)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-12px) scale(.96)}}
+
+@media (prefers-reduced-motion: reduce){
+  .blob,.stars{animation:none}
+  .tile{transition-duration:60ms}
+  .tile.prism .tile-face{animation:none}
+}
+
+@media (max-width:768px){
+  .stage{flex-direction:column;align-items:stretch}
+  .board-wrap{flex:0 0 auto;width:100%;max-width:min(100%,48vh);margin:0 auto;align-self:center}
+  .panel{flex:0 0 auto;width:100%;max-height:none;overflow:visible}
+  .score-box{min-width:0;padding:6px 11px}
+  .scores{gap:7px}
+  .skills{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .skill{flex-direction:column;text-align:center;padding:8px 5px;gap:3px}
+  .skill .txt i{display:none}
+  .skill .txt b{font-size:11.5px}
+  .badges{grid-template-columns:repeat(3,1fr);gap:5px}
+  .badge{font-size:8.5px;padding:5px 1px}
+  .tip{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="stars"></div>
+<div class="toasts" id="toasts"></div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">✦</div>
+      <div>
+        <h1>2048 <span>星核</span></h1>
+        <p class="sub">五维棋盘 · 连击倍率 · 能量技能</p>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score-box"><span>得分</span><strong id="score">0</strong></div>
+      <div class="score-box best"><span>最高</span><strong id="best">0</strong></div>
+      <button class="sound" id="soundBtn" aria-label="音效开关">音效 开</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="board-wrap" id="boardWrap">
+      <div class="board" id="board">
+        <div class="grid-layer" id="gridLayer"></div>
+        <div class="tiles-layer" id="tilesLayer"></div>
+        <canvas id="fx"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="ov-inner">
+            <h2 id="ovTitle">观测终止</h2>
+            <p id="ovText"></p>
+            <button class="ov-btn" id="ovBtn">再来一局</button>
+          </div>
+        </div>
+      </div>
+      <div class="combo-badge" id="comboBadge">连击 ×1.5</div>
+    </div>
+
+    <aside class="panel">
+      <div class="card">
+        <div class="bar-head"><span>能量</span><b id="energyVal">0</b></div>
+        <div class="bar"><i id="energyFill"></i></div>
+      </div>
+
+      <div class="skills">
+        <button class="skill" data-skill="purge" aria-label="净化：消耗 35 能量消除一个方块">
+          <span class="ico">✸</span>
+          <span class="txt"><b>净化</b><i>点选消除一个方块</i></span>
+          <span class="cost">35</span>
+        </button>
+        <button class="skill" data-skill="shuffle" aria-label="洗牌：消耗 50 能量重排全场数值">
+          <span class="ico">⇄</span>
+          <span class="txt"><b>洗牌</b><i>重排全场数值</i></span>
+          <span class="cost">50</span>
+        </button>
+        <button class="skill" data-skill="undo" aria-label="回溯：消耗 25 能量撤销上一步">
+          <span class="ico">↺</span>
+          <span class="txt"><b>回溯</b><i id="undoHint">撤销上一步</i></span>
+          <span class="cost">25</span>
+        </button>
+      </div>
+
+      <button class="btn" id="restart">重新开始</button>
+
+      <div class="card">
+        <h3>徽章</h3>
+        <div class="badges" id="badgeGrid"></div>
+      </div>
+
+      <div class="card">
+        <h3>最近战绩</h3>
+        <div class="logs" id="logList"></div>
+      </div>
+
+      <p class="tip"><b>方向键 / WASD</b> 移动，触屏可滑动。<br>
+      连续多步融合累积<b>连击倍率</b>，<b>✦ 棱镜</b>可与任意方块融合。</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var N = 5;
+  var boardEl   = document.getElementById('board');
+  var wrapEl    = document.getElementById('boardWrap');
+  var gridLayer = document.getElementById('gridLayer');
+  var tilesEl   = document.getElementById('tilesLayer');
+  var canvasEl  = document.getElementById('fx');
+  var ctx       = canvasEl.getContext('2d');
+  var scoreEl   = document.getElementById('score');
+  var bestEl    = document.getElementById('best');
+  var energyFill= document.getElementById('energyFill');
+  var energyVal = document.getElementById('energyVal');
+  var undoHint  = document.getElementById('undoHint');
+  var comboBadge= document.getElementById('comboBadge');
+  var overlay   = document.getElementById('overlay');
+  var ovTitle   = document.getElementById('ovTitle');
+  var ovText    = document.getElementById('ovText');
+  var ovBtn     = document.getElementById('ovBtn');
+  var skillBtns = Array.prototype.slice.call(document.querySelectorAll('.skill'));
+  var restartBtn= document.getElementById('restart');
+  var soundBtn  = document.getElementById('soundBtn');
+  var badgeGrid = document.getElementById('badgeGrid');
+  var logList   = document.getElementById('logList');
+  var toastsEl  = document.getElementById('toasts');
+
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var LESS_MOTION = false;
+  try { LESS_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  var CELL = 60, GAP = 8, PAD = 10;
+  var grid = emptyGrid();
+  var tileMap = new Map();
+  var nextId = 1;
+  var score = 0, chain = 0, energy = 0, moveCount = 0;
+  var shownScore = 0, scoreRaf = null;
+  var locked = false, pendingDir = null, activeSkill = null, overlayMode = null;
+  var reached2048 = false, prismMerges = 0, skillsUsed = {}, logged = false;
+  var history = [];
+
+  var COST = { purge: 35, shuffle: 50, undo: 25 };
+  var VCOLOR = {
+    2:'#6f8bc4', 4:'#7ea3d8', 8:'#4fd6ff', 16:'#3ff0e4', 32:'#43f2a4', 64:'#8ef06a',
+    128:'#ffdf6e', 256:'#ffb45c', 512:'#ff8156', 1024:'#ff6aa8', 2048:'#c48bff',
+    4096:'#8f9bff', 8192:'#5fe0ff'
+  };
+
+  /* ================= 存储（隐私模式静默降级） ================= */
+  var memStore = {};
+  var store = {
+    get: function(k, d){
+      try {
+        var v = localStorage.getItem(k);
+        return v == null ? (k in memStore ? memStore[k] : d) : v;
+      } catch (e) { return (k in memStore) ? memStore[k] : d; }
+    },
+    set: function(k, v){
+      memStore[k] = v;
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+  };
+
+  var K_BEST='star2048.best', K_SAVE='star2048.state.v2', K_ACH='star2048.ach',
+      K_MUTE='star2048.muted', K_LOG='star2048.log';
+
+  /* ================= 时间轴调度（定时器驱动，后台/节流下也不会卡死） ================= */
+  var gen = 0;
+  function schedule(delay, fn){
+    var g = gen;
+    setTimeout(function(){ if (g === gen) fn(); }, delay);
+  }
+
+  /* ================= 音效（WebAudio 合成，无外部文件） ================= */
+  var actx = null;
+  var muted = store.get(K_MUTE, '0') === '1';
+
+  function audioCtx(){
+    if (muted) return null;
+    try {
+      if (!actx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        actx = new AC();
+      }
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    } catch (e) { return null; }
+  }
+
+  function tone(freq, dur, type, vol, slideTo){
+    var a = audioCtx();
+    if (!a) return;
+    var t0 = a.currentTime;
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.1, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g);
+    g.connect(a.destination);
+    o.start(t0);
+    o.stop(t0 + dur + 0.03);
+  }
+
+  function noiseBurst(dur, vol, freq, q){
+    var a = audioCtx();
+    if (!a) return;
+    var len = Math.max(1, Math.floor(a.sampleRate * dur));
+    var buf = a.createBuffer(1, len, a.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = a.createBufferSource(); src.buffer = buf;
+    var bp = a.createBiquadFilter(); bp.type = 'bandpass';
+    bp.frequency.value = freq || 1000; bp.Q.value = q || 1.1;
+    var g = a.createGain(); g.gain.value = vol || 0.07;
+    src.connect(bp); bp.connect(g); g.connect(a.destination);
+    src.start();
+  }
+
+  function sfxMove(){ noiseBurst(0.085, 0.045, 1150, 0.9); }
+  function sfxMerge(v){
+    var f = 180 + 62 * Math.log2(Math.max(2, v));
+    tone(f, 0.17, 'triangle', 0.11);
+    tone(f * 1.5, 0.12, 'sine', 0.045);
+    if (v >= 128){
+      tone(72, 0.34, 'sine', 0.12);
+      noiseBurst(0.22, 0.05, 420, 0.8);
+    }
+  }
+  function sfxSkill(){ tone(560, 0.34, 'sawtooth', 0.06, 170); }
+  function sfxWin(){
+    var notes = [523, 659, 784, 1046];
+    notes.forEach(function(f, i){
+      setTimeout(function(){ tone(f, 0.32, 'sine', 0.1); }, i * 110);
+    });
+  }
+  function sfxOver(){
+    tone(420, 0.55, 'sine', 0.1, 110);
+  }
+  function updateSoundBtn(){
+    soundBtn.textContent = muted ? '音效 关' : '音效 开';
+    soundBtn.classList.toggle('mute', muted);
+  }
+  soundBtn.addEventListener('click', function(){
+    muted = !muted;
+    store.set(K_MUTE, muted ? '1' : '0');
+    updateSoundBtn();
+    if (!muted) tone(660, 0.12, 'sine', 0.08);
+  });
+
+  /* ================= 基础工具 ================= */
+  function emptyGrid(){
+    var g = [];
+    for (var r = 0; r < N; r++){
+      var row = [];
+      for (var c = 0; c < N; c++) row.push(null);
+      g.push(row);
+    }
+    return g;
+  }
+  function xy(r, c){ return [PAD + c * (CELL + GAP), PAD + r * (CELL + GAP)]; }
+  function colorOf(v){ return VCOLOR[Math.min(v, 8192)] || '#9db2dd'; }
+  function multiplier(){ return chain >= 2 ? Math.min(1 + 0.5 * (chain - 1), 5) : 1; }
+  function countTiles(){
+    var n = 0;
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (grid[r][c]) n++;
+    return n;
+  }
+  function highestTile(){
+    var m = 0;
+    tileMap.forEach(function(t){ if (!t.prism && t.value > m) m = t.value; });
+    return m;
+  }
+
+  /* ================= 布局 ================= */
+  var lastW = 0;
+  function buildGridBg(){
+    gridLayer.innerHTML = '';
+    for (var r = 0; r < N; r++){
+      for (var c = 0; c < N; c++){
+        var d = document.createElement('div');
+        d.className = 'cellbg';
+        d.dataset.r = r;
+        d.dataset.c = c;
+        gridLayer.appendChild(d);
+      }
+    }
+  }
+
+  function layout(){
+    var w = boardEl.clientWidth;
+    if (!w) return;
+    if (Math.abs(w - lastW) < 0.5) return;
+    lastW = w;
+
+    var gap = Math.round(w * 0.021);
+    var pad = gap + Math.round(w * 0.008);
+    var cell = (w - pad * 2 - gap * (N - 1)) / N;
+    CELL = cell; GAP = gap; PAD = pad;
+    boardEl.style.setProperty('--cell', cell.toFixed(2) + 'px');
+
+    boardEl.classList.add('no-anim');
+
+    var kids = gridLayer.children;
+    for (var i = 0; i < kids.length; i++){
+      var d = kids[i];
+      var p = xy(+d.dataset.r, +d.dataset.c);
+      d.style.width = cell.toFixed(2) + 'px';
+      d.style.height = cell.toFixed(2) + 'px';
+      d.style.transform = 'translate3d(' + p[0].toFixed(2) + 'px,' + p[1].toFixed(2) + 'px,0)';
+    }
+    tileMap.forEach(function(t){ positionTile(t, true); });
+
+    canvasEl.width = Math.round(w * DPR);
+    canvasEl.height = Math.round(w * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    requestAnimationFrame(function(){ boardEl.classList.remove('no-anim'); });
+  }
+
+  /* ================= 方块 ================= */
+  function positionTile(t, instant){
+    var p = xy(t.r, t.c);
+    if (instant) t.el.style.transition = 'none';
+    t.el.style.transform = 'translate3d(' + p[0].toFixed(2) + 'px,' + p[1].toFixed(2) + 'px,0)';
+    if (instant){
+      void t.el.offsetWidth;
+      t.el.style.transition = '';
+    }
+  }
+
+  function setTileLook(t){
+    t.el.className = 'tile';
+    t.face.className = 'tile-face';
+    if (t.prism){
+      t.el.classList.add('prism');
+      t.span.textContent = '✦';
+    } else {
+      t.el.classList.add('v' + Math.min(t.value, 8192));
+      t.span.textContent = String(t.value);
+      var d = String(t.value).length;
+      if (d >= 3) t.face.classList.add('d' + Math.min(d, 5));
+    }
+  }
+
+  function createTile(r, c, value, prism, animate){
+    var el = document.createElement('div');
+    var face = document.createElement('div');
+    var span = document.createElement('span');
+    face.appendChild(span);
+    el.appendChild(face);
+
+    var t = { id: nextId++, r: r, c: c, value: value, prism: !!prism, el: el, face: face, span: span };
+    grid[r][c] = t;
+    setTileLook(t);
+    el.style.width = CELL.toFixed(2) + 'px';
+    el.style.height = CELL.toFixed(2) + 'px';
+    positionTile(t, true);
+    if (animate) face.classList.add('spawn');
+    tilesEl.appendChild(el);
+    tileMap.set(t.id, t);
+    return t;
+  }
+
+  function spawnOne(forceValue){
+    var empties = [];
+    for (var r = 0; r < N; r++){
+      for (var c = 0; c < N; c++) if (!grid[r][c]) empties.push({ r: r, c: c });
+    }
+    if (!empties.length) return null;
+    var p = empties[Math.floor(Math.random() * empties.length)];
+    var prism = (forceValue === undefined) && moveCount >= 12 && Math.random() < 0.065;
+    var value = prism ? 0 : (forceValue !== undefined ? forceValue : (Math.random() < 0.88 ? 2 : 4));
+    return createTile(p.r, p.c, value, prism, true);
+  }
+
+  function emptyCount(){
+    var n = 0;
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (!grid[r][c]) n++;
+    return n;
+  }
+
+  /* ================= 成就 ================= */
+  var ACH = [
+    { id:'t2048',   g:'✦', name:'星核诞生', desc:'合成 2048 方块' },
+    { id:'c8',      g:'∞', name:'八连星',   desc:'连击达到 8' },
+    { id:'s10k',    g:'∑', name:'万点观测', desc:'单局 10000 分' },
+    { id:'p20',     g:'◇', name:'棱镜旅人', desc:'累计 20 次棱镜融合' },
+    { id:'allskill',g:'✧', name:'三术齐用', desc:'一局用满三个技能' },
+    { id:'lonely',  g:'·', name:'孤星',     desc:'棋盘只剩 1 个方块' }
+  ];
+  var unlocked = {};
+  try { unlocked = JSON.parse(store.get(K_ACH, '{}')) || {}; } catch (e) { unlocked = {}; }
+
+  function renderBadges(){
+    badgeGrid.innerHTML = '';
+    ACH.forEach(function(a){
+      var d = document.createElement('div');
+      d.className = 'badge' + (unlocked[a.id] ? ' on' : '');
+      d.title = a.name + ' · ' + a.desc;
+      d.innerHTML = '<span class="g">' + a.g + '</span><span>' + a.name + '</span>';
+      badgeGrid.appendChild(d);
+    });
+  }
+
+  function unlock(id){
+    if (unlocked[id]) return;
+    var meta = null;
+    for (var i = 0; i < ACH.length; i++) if (ACH[i].id === id) meta = ACH[i];
+    if (!meta) return;
+    unlocked[id] = 1;
+    store.set(K_ACH, JSON.stringify(unlocked));
+    renderBadges();
+
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = '成就解锁 · ' + meta.name + '<small>' + meta.desc + '</small>';
+    toastsEl.appendChild(t);
+    setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 2900);
+    tone(880, 0.16, 'sine', 0.09);
+    setTimeout(function(){ tone(1320, 0.2, 'sine', 0.07); }, 110);
+  }
+
+  /* ================= 数值面板 ================= */
+  function tickScore(){
+    scoreRaf = null;
+    var diff = score - shownScore;
+    if (Math.abs(diff) < 1){
+      shownScore = score;
+      scoreEl.textContent = Math.round(shownScore);
+      return;
+    }
+    shownScore += diff * 0.24;
+    scoreEl.textContent = Math.round(shownScore);
+    scoreRaf = requestAnimationFrame(tickScore);
+  }
+
+  function updateHUD(){
+    if (score > bestFromStore()){
+      store.set(K_BEST, String(score));
+    }
+    bestEl.textContent = Math.max(bestFromStore(), score);
+    if (scoreRaf == null && shownScore !== score) scoreRaf = requestAnimationFrame(tickScore);
+
+    var pct = Math.max(0, Math.min(100, energy));
+    energyFill.style.width = pct + '%';
+    energyVal.textContent = Math.round(pct);
+
+    var mult = multiplier();
+    if (chain >= 2){
+      comboBadge.textContent = '连击 ×' + mult.toFixed(1);
+      comboBadge.classList.add('show');
+    } else {
+      comboBadge.classList.remove('show');
+    }
+
+    undoHint.textContent = history.length ? ('可回溯 ' + history.length + ' 步') : '暂无可用回溯';
+
+    skillBtns.forEach(function(b){
+      var sk = b.dataset.skill;
+      var cost = COST[sk];
+      var noHist = (sk === 'undo' && history.length === 0);
+      b.classList.toggle('off', energy < cost || noHist);
+      b.classList.toggle('active', activeSkill === sk);
+    });
+  }
+
+  function bestFromStore(){
+    return parseInt(store.get(K_BEST, '0'), 10) || 0;
+  }
+
+  /* ================= 特效 ================= */
+  var particles = [], rings = [], fxOn = false, lastT = 0;
+
+  function startFx(){
+    if (fxOn) return;
+    fxOn = true;
+    lastT = performance.now();
+    requestAnimationFrame(frame);
+  }
+
+  function burst(x, y, color, n, power){
+    if (LESS_MOTION) n = Math.max(4, Math.round(n * 0.4));
+    for (var i = 0; i < n; i++){
+      var a = Math.random() * Math.PI * 2;
+      var sp = (40 + Math.random() * 170) * (power || 1);
+      particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 40,
+        life: 0,
+        max: 380 + Math.random() * 320,
+        size: 1.4 + Math.random() * 2.8,
+        color: color
+      });
+    }
+    startFx();
+  }
+
+  function ring(x, y, color){
+    rings.push({ x: x, y: y, r0: CELL * 0.3, r1: CELL * 2.1, life: 0, max: 520, color: color });
+    startFx();
+  }
+
+  function frame(now){
+    var dt = Math.min(0.05, (now - lastT) / 1000) || 0.016;
+    lastT = now;
+    var w = boardEl.clientWidth, h = w;
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (var i = particles.length - 1; i >= 0; i--){
+      var p = particles[i];
+      p.life += dt * 1000;
+      if (p.life >= p.max){ particles.splice(i, 1); continue; }
+      p.vy += 520 * dt;
+      p.vx *= 0.985; p.vy *= 0.985;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      var k = 1 - p.life / p.max;
+      ctx.globalAlpha = k * k;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (0.35 + k * 0.9), 0, 6.2832);
+      ctx.fill();
+    }
+
+    for (var j = rings.length - 1; j >= 0; j--){
+      var rg = rings[j];
+      rg.life += dt * 1000;
+      if (rg.life >= rg.max){ rings.splice(j, 1); continue; }
+      var kk = rg.life / rg.max;
+      ctx.globalAlpha = (1 - kk) * 0.85;
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 2.6 * (1 - kk) + 0.5;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, rg.r0 + (rg.r1 - rg.r0) * kk, 0, 6.2832);
+      ctx.stroke();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+
+    if (particles.length || rings.length){
+      requestAnimationFrame(frame);
+    } else {
+      fxOn = false;
+      ctx.clearRect(0, 0, w, h);
+    }
+  }
+
+  function floatScore(cx, cy, text){
+    var d = document.createElement('div');
+    d.className = 'float-score';
+    d.textContent = text;
+    d.style.left = cx + 'px';
+    d.style.top = cy + 'px';
+    boardEl.appendChild(d);
+    setTimeout(function(){ if (d.parentNode) d.parentNode.removeChild(d); }, 820);
+  }
+
+  function shake(){
+    if (LESS_MOTION) return;
+    wrapEl.classList.remove('shake');
+    void wrapEl.offsetWidth;
+    wrapEl.classList.add('shake');
+    setTimeout(function(){ wrapEl.classList.remove('shake'); }, 360);
+  }
+
+  /* ================= 存档 ================= */
+  function saveState(){
+    var cells = [];
+    for (var r = 0; r < N; r++){
+      var row = [];
+      for (var c = 0; c < N; c++){
+        var t = grid[r][c];
+        row.push(t ? [t.value, t.prism ? 1 : 0] : 0);
+      }
+      cells.push(row);
+    }
+    var hist = history.slice(-6).map(function(h){
+      return {
+        c: h.cells.map(function(x){ return { r: x.r, c: x.c, v: x.v, p: x.p ? 1 : 0 }; }),
+        s: h.score, ch: h.chain, m: h.moveCount
+      };
+    });
+    store.set(K_SAVE, JSON.stringify({
+      v: 2, cells: cells, score: score, chain: chain, energy: energy, moves: moveCount,
+      won: reached2048 ? 1 : 0, pm: prismMerges, su: skillsUsed, hist: hist, ts: Date.now()
+    }));
+  }
+
+  function loadState(){
+    var raw = store.get(K_SAVE, null);
+    if (!raw) return false;
+    try {
+      var d = JSON.parse(raw);
+      if (!d || d.v !== 2 || !d.cells) return false;
+
+      tilesEl.innerHTML = '';
+      tileMap.clear();
+      grid = emptyGrid();
+      nextId = 1;
+      for (var r = 0; r < N; r++){
+        for (var c = 0; c < N; c++){
+          var cell = d.cells[r] && d.cells[r][c];
+          if (!cell) continue;
+          createTile(r, c, cell[0], !!cell[1], false);
+        }
+      }
+      if (!tileMap.size) return false;
+
+      score = d.score || 0;
+      chain = d.chain || 0;
+      energy = d.energy || 0;
+      moveCount = d.moves || 0;
+      reached2048 = !!d.won;
+      prismMerges = d.pm || 0;
+      skillsUsed = d.su || {};
+      history = (d.hist || []).map(function(h){
+        return {
+          cells: (h.c || []).map(function(x){ return { r: x.r, c: x.c, v: x.v, p: !!x.p }; }),
+          score: h.s || 0, chain: h.ch || 0, moveCount: h.m || 0
+        };
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ================= 战绩 ================= */
+  function readLogs(){
+    try { return JSON.parse(store.get(K_LOG, '[]')) || []; } catch (e) { return []; }
+  }
+  function renderLogs(){
+    var logs = readLogs();
+    logList.innerHTML = '';
+    if (!logs.length){
+      logList.innerHTML = '<div class="log-empty">还没有记录，玩一局吧</div>';
+      return;
+    }
+    logs.forEach(function(l){
+      var row = document.createElement('div');
+      row.className = 'log-row';
+      row.innerHTML = '<b>' + l.s + '</b><span>最高 ' + l.b + '</span><em>' + l.m + ' 步</em>';
+      logList.appendChild(row);
+    });
+  }
+  function logGame(){
+    if (logged || score <= 0) return;
+    logged = true;
+    var logs = readLogs();
+    logs.unshift({ s: score, b: highestTile(), m: moveCount, t: Date.now() });
+    logs = logs.slice(0, 5);
+    store.set(K_LOG, JSON.stringify(logs));
+    renderLogs();
+  }
+
+  /* ================= 移动 ================= */
+  function lineCells(dir){
+    var lines = [], k;
+    if (dir === 'left' || dir === 'right'){
+      for (var r = 0; r < N; r++){
+        var cols = [];
+        for (var c = 0; c < N; c++) cols.push(c);
+        if (dir === 'right') cols.reverse();
+        var line = [];
+        for (k = 0; k < cols.length; k++) line.push({ r: r, c: cols[k] });
+        lines.push(line);
+      }
+    } else {
+      for (var cc = 0; cc < N; cc++){
+        var rows = [];
+        for (var rr = 0; rr < N; rr++) rows.push(rr);
+        if (dir === 'down') rows.reverse();
+        var line2 = [];
+        for (k = 0; k < rows.length; k++) line2.push({ r: rows[k], c: cc });
+        lines.push(line2);
+      }
+    }
+    return lines;
+  }
+
+  function snapshot(){
+    var cells = [];
+    for (var r = 0; r < N; r++){
+      for (var c = 0; c < N; c++){
+        var t = grid[r][c];
+        if (t) cells.push({ r: r, c: c, v: t.value, p: t.prism });
+      }
+    }
+    return { cells: cells, score: score, chain: chain, moveCount: moveCount };
+  }
+
+  function restore(snap){
+    tilesEl.innerHTML = '';
+    tileMap.clear();
+    grid = emptyGrid();
+    nextId = 1;
+    for (var i = 0; i < snap.cells.length; i++){
+      var s = snap.cells[i];
+      createTile(s.r, s.c, s.v, s.p, false);
+    }
+    layout();
+  }
+
+  function move(dir){
+    if (overlayMode) return;
+    if (activeSkill){
+      activeSkill = null;
+      boardEl.classList.remove('purging');
+      updateHUD();
+      return;
+    }
+    if (locked){ pendingDir = dir; return; }
+
+    var lines = lineCells(dir);
+    var newGrid = emptyGrid();
+    var anims = [];
+    var merges = [];
+    var oldPos = new Map();
+
+    for (var r0 = 0; r0 < N; r0++){
+      for (var c0 = 0; c0 < N; c0++){
+        var t0 = grid[r0][c0];
+        if (t0) oldPos.set(t0.id, { r: r0, c: c0 });
+      }
+    }
+
+    for (var li = 0; li < lines.length; li++){
+      var cells = lines[li];
+      var present = [];
+      for (var pi = 0; pi < cells.length; pi++){
+        var tt = grid[cells[pi].r][cells[pi].c];
+        if (tt) present.push(tt);
+      }
+      var write = 0, i = 0;
+      while (i < present.length){
+        var a = present[i];
+        if (i + 1 < present.length){
+          var b = present[i + 1];
+          var mergeable = a.prism || b.prism || a.value === b.value;
+          if (mergeable){
+            var val, usesPrism = false;
+            if (a.prism && b.prism){ val = 4; usesPrism = true; }
+            else if (a.prism){ val = b.value * 2; usesPrism = true; }
+            else if (b.prism){ val = a.value * 2; usesPrism = true; }
+            else val = a.value * 2;
+
+            var tgt = cells[write];
+            a.r = tgt.r; a.c = tgt.c;
+            newGrid[tgt.r][tgt.c] = a;
+            anims.push({ tile: a, r: tgt.r, c: tgt.c, keeper: true });
+            anims.push({ tile: b, r: tgt.r, c: tgt.c, absorbed: true });
+            merges.push({ keep: a, absorb: b, value: val, r: tgt.r, c: tgt.c, prism: usesPrism });
+            write++; i += 2;
+            continue;
+          }
+        }
+        var tg = cells[write];
+        a.r = tg.r; a.c = tg.c;
+        newGrid[tg.r][tg.c] = a;
+        anims.push({ tile: a, r: tg.r, c: tg.c });
+        write++; i++;
+      }
+    }
+
+    var anyMoved = merges.length > 0;
+    if (!anyMoved){
+      for (var ai = 0; ai < anims.length; ai++){
+        var o = oldPos.get(anims[ai].tile.id);
+        if (o && (o.r !== anims[ai].r || o.c !== anims[ai].c)){ anyMoved = true; break; }
+      }
+    }
+    if (!anyMoved){
+      pendingDir = null;
+      return;
+    }
+
+    history.push(snapshot());
+    if (history.length > 24) history.shift();
+
+    grid = newGrid;
+    moveCount++;
+    locked = true;
+    pendingDir = null;
+    sfxMove();
+
+    /* 第一段：位移 + 吸收块挤压 + 目标块蓄力 */
+    for (var k = 0; k < anims.length; k++){
+      var an = anims[k];
+      an.tile.r = an.r;
+      an.tile.c = an.c;
+      positionTile(an.tile, false);
+      if (an.absorbed){
+        an.tile.face.classList.remove('spawn');
+        an.tile.face.classList.add('absorb');
+      } else if (an.keeper){
+        an.tile.face.classList.remove('spawn');
+        an.tile.face.classList.add('gather');
+      }
+    }
+
+    /* 第二段：落定、合并、生成 */
+    schedule(122, function(){
+      var gained = 0;
+      var mergeCount = merges.length;
+
+      if (mergeCount) chain += 1; else chain = 0;
+      var mult = multiplier();
+
+      for (var m = 0; m < merges.length; m++){
+        var mg = merges[m];
+
+        if (mg.absorb.el && mg.absorb.el.parentNode) mg.absorb.el.parentNode.removeChild(mg.absorb.el);
+        tileMap.delete(mg.absorb.id);
+
+        mg.keep.prism = false;
+        mg.keep.value = mg.value;
+        setTileLook(mg.keep);
+        mg.keep.face.classList.remove('pop', 'gather');
+        void mg.keep.face.offsetWidth;
+        mg.keep.face.classList.add('pop');
+
+        if (mg.prism){
+          prismMerges++;
+          if (prismMerges >= 20) unlock('p20');
+        }
+
+        var pos = xy(mg.r, mg.c);
+        var cx = pos[0] + CELL / 2, cy = pos[1] + CELL / 2;
+        var col = colorOf(mg.value);
+        burst(cx, cy, col, mg.value >= 128 ? 26 : 15, mg.value >= 128 ? 1.35 : 1);
+        if (mg.value >= 128){ ring(cx, cy, col); shake(); }
+        var pts = Math.round(mg.value * mult);
+        gained += pts;
+        floatScore(cx, cy, '+' + pts);
+        sfxMerge(mg.value);
+
+        if (mg.value >= 2048 && !reached2048){
+          reached2048 = true;
+          showWin();
+        }
+      }
+
+      score += gained;
+      energy = Math.min(100, energy + mergeCount * 7);
+
+      if (chain >= 8) unlock('c8');
+      if (score >= 10000) unlock('s10k');
+      if (countTiles() === 1) unlock('lonely');
+
+      updateHUD();
+
+      var count = emptyCount() > 12 ? 2 : 1;
+      for (var s = 0; s < count; s++) spawnOne();
+      saveState();
+
+      schedule(92, function(){
+        locked = false;
+        checkOver();
+        if (pendingDir && !overlayMode){
+          var d = pendingDir;
+          pendingDir = null;
+          move(d);
+        }
+      });
+    });
+  }
+
+  function canMove(){
+    for (var r = 0; r < N; r++){
+      for (var c = 0; c < N; c++){
+        var t = grid[r][c];
+        if (!t) return true;
+        if (t.prism) return true;
+        if (c + 1 < N){
+          var n1 = grid[r][c + 1];
+          if (n1 && (n1.prism || n1.value === t.value)) return true;
+        }
+        if (r + 1 < N){
+          var n2 = grid[r + 1][c];
+          if (n2 && (n2.prism || n2.value === t.value)) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function checkOver(){
+    if (overlayMode) return;
+    if (!canMove()){
+      overlayMode = 'over';
+      logGame();
+      saveState();
+      ovTitle.textContent = '观测终止';
+      ovText.innerHTML = '没有可继续融合的方块了。<br>本局得分 <b>' + score + '</b> · 共 ' + moveCount + ' 步';
+      ovBtn.textContent = '再来一局';
+      overlay.classList.add('show');
+      sfxOver();
+    }
+  }
+
+  function showWin(){
+    overlayMode = 'win';
+    ovTitle.textContent = '星核诞生 ✦';
+    ovText.innerHTML = '你合成了 <b>2048</b> 方块。<br>继续融合，向更高阶推进。';
+    ovBtn.textContent = '继续挑战';
+    overlay.classList.add('show');
+    sfxWin();
+  }
+
+  /* ================= 技能 ================= */
+  function useSkill(name){
+    if (locked || overlayMode) return;
+    var cost = COST[name];
+    if (energy < cost) return;
+
+    if (name === 'undo'){
+      if (!history.length) return;
+      energy -= cost;
+      skillsUsed.undo = 1;
+      var snap = history.pop();
+      restore(snap);
+      score = snap.score;
+      chain = snap.chain;
+      moveCount = snap.moveCount;
+      overlayMode = null;
+      overlay.classList.remove('show');
+      activeSkill = null;
+      boardEl.classList.remove('purging');
+      shake();
+      sfxSkill();
+      updateHUD();
+      if (skillsUsed.purge && skillsUsed.shuffle && skillsUsed.undo) unlock('allskill');
+      saveState();
+      return;
+    }
+
+    if (name === 'shuffle'){
+      energy -= cost;
+      skillsUsed.shuffle = 1;
+      var list = [];
+      for (var r = 0; r < N; r++){
+        for (var c = 0; c < N; c++){
+          var t = grid[r][c];
+          if (t) list.push({ v: t.value, p: t.prism });
+        }
+      }
+      for (var i = list.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+      }
+      var idx = 0;
+      for (var rr = 0; rr < N; rr++){
+        for (var cc = 0; cc < N; cc++){
+          var tile = grid[rr][cc];
+          if (!tile) continue;
+          tile.value = list[idx].v;
+          tile.prism = list[idx].p;
+          idx++;
+          setTileLook(tile);
+          tile.face.classList.remove('pop', 'spawn');
+          void tile.face.offsetWidth;
+          tile.face.classList.add('pop');
+          var p = xy(rr, cc);
+          burst(p[0] + CELL / 2, p[1] + CELL / 2, '#8fd0ff', 6, 0.6);
+        }
+      }
+      shake();
+      sfxSkill();
+      updateHUD();
+      if (skillsUsed.purge && skillsUsed.shuffle && skillsUsed.undo) unlock('allskill');
+      saveState();
+      return;
+    }
+
+    if (name === 'purge'){
+      activeSkill = (activeSkill === 'purge') ? null : 'purge';
+      boardEl.classList.toggle('purging', activeSkill === 'purge');
+      if (activeSkill === 'purge') tone(760, 0.1, 'sine', 0.05);
+      updateHUD();
+    }
+  }
+
+  tilesEl.addEventListener('click', function(e){
+    if (activeSkill !== 'purge') return;
+    var el = e.target.closest ? e.target.closest('.tile') : null;
+    if (!el) return;
+    var target = null;
+    tileMap.forEach(function(t){ if (t.el === el) target = t; });
+    if (!target) return;
+    if (energy < COST.purge) return;
+
+    energy -= COST.purge;
+    skillsUsed.purge = 1;
+    activeSkill = null;
+    boardEl.classList.remove('purging');
+
+    var p = xy(target.r, target.c);
+    grid[target.r][target.c] = null;
+    tileMap.delete(target.id);
+    burst(p[0] + CELL / 2, p[1] + CELL / 2, '#b28bff', 24, 1.15);
+    ring(p[0] + CELL / 2, p[1] + CELL / 2, '#b28bff');
+    target.el.classList.add('vanish');
+    setTimeout(function(){
+      if (target.el.parentNode) target.el.parentNode.removeChild(target.el);
+    }, 230);
+
+    shake();
+    sfxSkill();
+    updateHUD();
+    if (skillsUsed.purge && skillsUsed.shuffle && skillsUsed.undo) unlock('allskill');
+    if (countTiles() === 1) unlock('lonely');
+    checkOver();
+    saveState();
+  });
+
+  skillBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var sk = btn.dataset.skill;
+      if (energy < COST[sk]) return;
+      if (sk === 'undo' && !history.length) return;
+      useSkill(sk);
+    });
+  });
+
+  /* ================= 新局 ================= */
+  function newGame(){
+    logGame();
+    tilesEl.innerHTML = '';
+    tileMap.clear();
+    grid = emptyGrid();
+    nextId = 1;
+    score = 0; shownScore = 0; chain = 0; energy = 0; moveCount = 0;
+    locked = false; pendingDir = null; activeSkill = null; overlayMode = null;
+    reached2048 = false; prismMerges = 0; skillsUsed = {}; logged = false;
+    history = [];
+    gen++;
+    boardEl.classList.remove('purging');
+    overlay.classList.remove('show');
+    scoreEl.textContent = '0';
+    ctx.clearRect(0, 0, boardEl.clientWidth, boardEl.clientWidth);
+    particles = []; rings = []; fxOn = false;
+
+    spawnOne();
+    spawnOne();
+    spawnOne();
+    updateHUD();
+    saveState();
+  }
+
+  ovBtn.addEventListener('click', function(){
+    var wasOver = (overlayMode === 'over');
+    overlayMode = null;
+    overlay.classList.remove('show');
+    if (wasOver) newGame();
+    else saveState();
+  });
+
+  restartBtn.addEventListener('click', newGame);
+
+  /* ================= 输入 ================= */
+  var KEYMAP = {
+    ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+    a: 'left', d: 'right', w: 'up', s: 'down',
+    A: 'left', D: 'right', W: 'up', S: 'down'
+  };
+
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && activeSkill){
+      activeSkill = null;
+      boardEl.classList.remove('purging');
+      updateHUD();
+      return;
+    }
+    if (e.key === 'r' || e.key === 'R'){ newGame(); return; }
+    var dir = KEYMAP[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    audioCtx();
+    move(dir);
+  }, { passive: false });
+
+  var touchStart = null;
+  boardEl.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 1) return;
+    touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    audioCtx();
+  }, { passive: true });
+
+  boardEl.addEventListener('touchmove', function(e){
+    if (touchStart) e.preventDefault();
+  }, { passive: false });
+
+  boardEl.addEventListener('touchend', function(e){
+    if (!touchStart) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - touchStart.x;
+    var dy = t.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+    else move(dy > 0 ? 'down' : 'up');
+  }, { passive: true });
+
+  window.addEventListener('resize', function(){ layout(); });
+
+  /* ================= 启动 ================= */
+  buildGridBg();
+  layout();
+  if (loadState()){
+    shownScore = score;
+    scoreEl.textContent = score;
+    updateHUD();
+    if (!canMove()){
+      logged = true;
+      overlayMode = 'over';
+      ovTitle.textContent = '观测终止';
+      ovText.innerHTML = '这一局已经没有可继续融合的方块了。<br>得分 <b>' + score + '</b> · 共 ' + moveCount + ' 步';
+      ovBtn.textContent = '再来一局';
+      overlay.classList.add('show');
+    }
+  } else {
+    newGame();
+  }
+  renderBadges();
+  renderLogs();
+  updateSoundBtn();
+  requestAnimationFrame(layout);
+
+  if (window.ResizeObserver){
+    var ro = new ResizeObserver(function(){ layout(); });
+    ro.observe(boardEl);
+  }
+})();
+</script>
+</body>
+</html>
