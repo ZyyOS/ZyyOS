@@ -1563,6 +1563,26 @@
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.09); }
     }
+    .qn-close {
+      flex: 0 0 auto;
+      width: 26px; height: 26px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, .38);
+      color: var(--ink-soft);
+      font-size: 16px; line-height: 1;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .qn-close:hover, .qn-close:focus-visible {
+      background: var(--accent);
+      color: var(--accent-on);
+      border-color: transparent;
+      outline: none;
+      transform: rotate(90deg);
+    }
+    :root[data-theme="dark"] .qn-close { background: rgba(255, 255, 255, .12); }
     @media (max-width: 520px) {
       .quicknews { padding: 10px 12px 10px 16px; gap: 10px; font-size: 13px; }
     }
@@ -2247,6 +2267,7 @@ html[data-ui="classic"] .ui-classic #downloadCardLegacy { display: none; }
         <span class="qn-go" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
+        <span class="qn-close" role="button" tabindex="0" aria-label="点我关闭" title="点我关闭">&times;</span>
       </a>
             
 
@@ -2263,6 +2284,7 @@ html[data-ui="classic"] .ui-classic #downloadCardLegacy { display: none; }
         <span class="qn-go" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
+        <span class="qn-close" role="button" tabindex="0" aria-label="点我关闭" title="点我关闭">&times;</span>
       </a>
 
             <div class="announce" id="announce" role="status" aria-live="polite">
@@ -3262,6 +3284,24 @@ function closeModal() {
           var frame = wrap.querySelector('iframe');
           if (frame) { try { frame.src = 'about:blank'; } catch (err) {} }
         }
+      });
+    });
+  })();
+</script>
+<script>
+  /* 顶部消息栏：点我关闭（仅本次浏览生效，不写 localStorage，刷新即恢复） */
+  (function () {
+    var closes = document.querySelectorAll('.quicknews .qn-close');
+    Array.prototype.forEach.call(closes, function (btn) {
+      function dismiss(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var bar = btn.closest('.quicknews');
+        if (bar) bar.style.display = 'none';
+      }
+      btn.addEventListener('click', dismiss);
+      btn.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') dismiss(e);
       });
     });
   })();
